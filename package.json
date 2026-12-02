@@ -1,0 +1,10 @@
+{
+  "name": "mobayee-nameh-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "استودیوی حرفه‌ای تنظیم، ویرایش و خروجی مبایعه‌نامه خرید و فروش زمین",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

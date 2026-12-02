@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مبایعه‌نامه‌نویس حرفه‌ای | استودیوی تنظیم قرارداد</title>
+  <meta name="description" content="استودیوی حرفه‌ای ویرایش، قالب‌بندی و خروجی مبایعه‌نامه خرید و فروش زمین — با ۶ قالب حقوقی، کنترل فونت، خروجی Word و PDF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23f8fafc' font-family='Tahoma'%3E%D9%85%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="src/css/app.css">
+  <link rel="stylesheet" href="src/css/doc.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- کتابخانه‌های محلی (بدون نیاز به اینترنت) -->
+    <script src="src/vendor/docx.umd.js"></script>
+  <script src="src/vendor/html2canvas.min.js"></script>
+  <script src="src/vendor/jspdf.umd.min.js"></script>
+
+  <!-- منطق برنامه -->
+  <script src="src/js/persian.js"></script>
+  <script src="src/js/icons.js"></script>
+  <script src="src/js/data.js"></script>
+  <script src="src/js/render.js"></script>
+  <script src="src/js/paginate.js"></script>
+  <script src="src/js/store.js"></script>
+  <script src="src/js/export.js"></script>
+  <script src="src/js/ui.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      try { App.init(); }
+      catch (err) {
+        console.error(err);
+        document.getElementById('app').innerHTML =
+          '<div style="padding:40px;font-family:Tahoma;direction:rtl;text-align:center">' +
+          '<h2>خطا در بارگذاری برنامه</h2><pre style="text-align:left;direction:ltr;background:#fff;padding:14px;border-radius:8px;overflow:auto;max-width:900px;margin:auto">' +
+          String(err && err.stack || err).replace(/</g, '&lt;') + '</pre></div>';
+      }
+    });
+  </script>
+</body>
+</html>
