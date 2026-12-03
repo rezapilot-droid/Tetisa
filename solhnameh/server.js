@@ -1,4 +1,4 @@
-/* سرور توسعه بدون وابستگی — فقط برای پیش‌نمایش محلی و اجرای تست‌ها
+/* سرور توسعه بدون وابستگی — صلح‌نامه‌نویس (Solhnameh Studio)
    اجرا: node server.js  (پورت پیش‌فرض 5173) */
 const http = require('http');
 const fs = require('fs');
@@ -47,5 +47,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log('✔ Mobayee-nameh studio running at http://localhost:' + PORT);
+  console.log('✔ Solhnameh Studio running at http://localhost:' + PORT);
 });

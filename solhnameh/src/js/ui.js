@@ -25,7 +25,7 @@
      ذخیره تنظیمات رابط
      ============================================================ */
   function saveUI() {
-    try { localStorage.setItem('mbayee.ui.v1', JSON.stringify(UI.ui)); } catch (e) {}
+    try { localStorage.setItem(((window.APP_CONFIG || {}).storageKey || 'mbayee') + '.ui.v1', JSON.stringify(UI.ui)); } catch (e) {}
   }
 
   /* ============================================================
@@ -89,13 +89,15 @@
      ============================================================ */
   function buildShell(root) {
     const d = () => Store.doc;
+    const C = window.APP_CONFIG || {};
+    const brand = C.brand || {};
     root.innerHTML = `
       <div class="app-shell" data-x="1">
         <div class="splash" id="splash">
           <div>
-            <div class="sp-mark">م</div>
-            <div class="sp-t">سامانه مبایعه‌نامه‌نویس حرفه‌ای</div>
-            <div class="sp-s">در حال آماده‌سازی سند و قالب‌ها…</div>
+            <div class="sp-mark">${esc(brand.mark || 'م')}</div>
+            <div class="sp-t">${esc(brand.splashTitle || 'سامانه صلح‌نامه‌نویس حرفه‌ای')}</div>
+            <div class="sp-s">${esc(brand.splashSub || 'در حال آماده‌سازی سند و قالب‌ها…')}</div>
             <div class="sp-brand">محصول اختصاصی هلدینگ تتیسا</div>
           </div>
         </div>
@@ -103,10 +105,10 @@
         <!-- نوار بالا -->
         <header class="topbar">
           <div class="brand">
-            <div class="brand-mark">م</div>
+            <div class="brand-mark">${esc(brand.mark || 'م')}</div>
             <div>
-              <div class="brand-title">مبایعه‌نامه‌نویس حرفه‌ای</div>
-              <div class="brand-sub">استودیوی تنظیم و ویرایش قرارداد زمین</div>
+              <div class="brand-title">${esc(brand.title || 'صلح‌نامه‌نویس حرفه‌ای')}</div>
+              <div class="brand-sub">${esc(brand.subtitle || 'استودیوی تنظیم و ویرایش قرارداد زمین')}</div>
               <div class="brand-owner">هلدینگ تتیسا</div>
             </div>
           </div>
@@ -223,6 +225,7 @@
           ${rb('list', 'بند', 'rList', 'small', 'افزودن بند/شماره‌دار به بخش انتخابی')}
           ${rb('note', 'تبصره', 'rNote', 'small', 'افزودن تبصره')}
           ${rb('table', 'جدول', 'rTable', 'small', 'افزودن جدول')}
+          ${rb('scale', 'مواد قانونی', 'rLegal', 'small', 'کتابخانه مواد قانونی')}
           ${rb('image', 'لوگو', 'rLogo', 'small', 'تنظیم لوگو و سربرگ')}
         `)}
         ${grp('صفحه', `
@@ -284,6 +287,7 @@
     $('#rList').onclick = addListToSelected;
     $('#rNote').onclick = addNoteToSelected;
     $('#rTable').onclick = addTableToSelected;
+    $('#rLegal').onclick = () => openLegalLibrary(null);
     $('#rLogo').onclick = openHeadTab;
     $('#rPreview').onclick = openPreview;
     $('#rPrint').onclick = doPDFPrint;
@@ -1126,7 +1130,117 @@
           <button class="btn sm block primary" id="btnLibSave">${I('save')} ذخیره نسخه در کتابخانه</button>
           <button class="btn sm block" id="btnLibOpen">${I('book')} مشاهده کتابخانه</button>
         </div>
-      </details>`;
+      </details>
+      ${paneLegal()}`;
+  }
+
+  /* ============================================================
+     کتابخانه مواد قانونی — ارجاع به مواد قانون مدنی و قوانین مرتبط
+     ============================================================ */
+  function paneLegal() {
+    const L = window.LEGAL || { groups: [] };
+    const total = (L.groups || []).reduce((a, g) => a + (g.items || []).length, 0);
+    return `<details class="sb-section">
+      <summary><span class="sicon">${I('scale')}</span> مواد قانونی استنادی</summary>
+      <div class="sb-inner">
+        <div class="hint">${FA.toFa(total)} ماده از قانون مدنی و قوانین مرتبط که در تنظیم صلح‌نامه به کار می‌آید.</div>
+        <button class="btn sm block primary" id="btnLegalLib">${I('book')} مشاهده کتابخانه مواد</button>
+        <button class="btn sm block" id="btnLegalCite">${I('quote')} درج ماده استنادی در بند</button>
+      </div>
+    </details>`;
+  }
+
+  function openLegalLibrary(focusId) {
+    const L = window.LEGAL || { groups: [] };
+    const groupsHtml = (L.groups || []).map((g) => `
+      <details class="legal-group" ${focusId && (g.items || []).some((it) => it.id === focusId) ? 'open' : ''}>
+        <summary><span class="lg-t">${esc(g.title)}</span><span class="lg-n">${FA.toFa((g.items || []).length)} ماده</span></summary>
+        ${(g.items || []).map((it) => `
+          <div class="legal-item" id="lg-${esc(it.id)}" data-legal-id="${esc(it.id)}" data-cite="${esc(it.cite || '')}">
+            <div class="li-head"><span class="li-num">${esc(it.cite || '')}</span>
+              <span class="spacer"></span>
+              <button class="btn xs ghost" data-copy="${esc(it.id)}" title="کپی متن">${I('copy')}</button>
+              <button class="btn xs ghost" data-insert="${esc(it.id)}" title="درج در سند">${I('plus')}</button>
+            </div>
+            <div class="li-title">${esc(it.title || '')}</div>
+            <div class="li-text">${esc(it.text || '')}</div>
+          </div>`).join('')}
+      </details>`).join('');
+
+    openModal({
+      title: 'کتابخانه مواد قانونی', icon: 'scale', wide: true,
+      body: `
+        <div class="hint" style="margin-bottom:10px">متن مواد به‌صورت عین عبارت قانون درج شده است. با دکمه «+» متن ماده به‌عنوان بند جدید به بخش انتخابی افزوده می‌شود.</div>
+        <div class="legal-search"><input class="input" id="legalSearch" placeholder="جستجو در متن یا شماره ماده…">${I('search')}</div>
+        <div id="legalList">${groupsHtml}</div>`,
+      foot: `<span class="hint">${FA.toFa((L.groups || []).reduce((a, g) => a + (g.items || []).length, 0))} ماده</span><span class="spacer"></span><button class="btn primary" data-close>بستن</button>`
+    });
+    const mb = $('#modalBody');
+    $('[data-close]', $('#modalFoot').parentElement).onclick = closeModal;
+    const listEl = $('#legalList', mb);
+    $$('[data-cite]', listEl).forEach((el) => {
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        el.classList.toggle('open');
+      });
+    });
+    $$('[data-copy]', listEl).forEach((b) => {
+      b.onclick = async () => {
+        const it = (L.groups || []).flatMap((g) => g.items || []).find((x) => x.id === b.dataset.copy);
+        if (!it) return;
+        try { await navigator.clipboard.writeText(it.text || ''); toast('متن ماده کپی شد', 'ok'); }
+        catch (e) { toast('کپی ناموفق بود', 'err'); }
+      };
+    });
+    $$('[data-insert]', listEl).forEach((b) => {
+      b.onclick = () => {
+        const it = (L.groups || []).flatMap((g) => g.items || []).find((x) => x.id === b.dataset.insert);
+        if (!it) return;
+        citeLegalItem(it);
+      };
+    });
+    const search = $('#legalSearch', mb);
+    if (search) {
+      search.addEventListener('input', () => {
+        const q = FA.toEn(search.value || '').trim();
+        const qq = search.value.trim();
+        $$('.legal-item', listEl).forEach((el) => {
+          const txt = el.textContent || '';
+          const hit = !q && !qq ? true : (txt.indexOf(qq) >= 0 || (q && txt.indexOf(FA.toFa(q)) >= 0));
+          el.style.display = hit ? '' : 'none';
+        });
+        $$('.legal-group', listEl).forEach((g) => {
+          const any = Array.from(g.querySelectorAll('.legal-item')).some((el) => el.style.display !== 'none');
+          g.style.display = any ? '' : 'none';
+          if (any && (q || qq)) g.setAttribute('open', '');
+        });
+      });
+    }
+    if (focusId) {
+      const el = document.getElementById('lg-' + focusId);
+      if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 120);
+    }
+  }
+
+  function citeLegalItem(it) {
+    const sec = UI.selected ? Store.findSection(UI.selected) : null;
+    const target = sec && sec.type !== 'signatures' && sec.type !== 'people' ? sec : Store.doc.sections.filter((s) => s.type === 'material').pop();
+    if (!target) { toast('ابتدا یک ماده را انتخاب کنید', 'warn'); return; }
+    const block = {
+      id: APP_DATA.uid('b'), type: 'para',
+      text: 'مستند به ' + (it.cite || 'مقررات قانونی') + ' قانون مدنی: ' + (it.text || '')
+    };
+    Store.update((d) => {
+      const s = d.sections.find((x) => x.id === target.id);
+      if (!s) return;
+      s.body = s.body || [];
+      s.body.push(block);
+    }, 'درج ماده قانونی');
+    toast('ماده قانونی به «' + (target.title || 'بخش') + '» افزوده شد', 'ok', 3000);
+  }
+
+  function openLegalByCite() {
+    openLegalLibrary(null);
   }
 
   /* --- اتصال رویدادهای پنل --- */
@@ -1245,6 +1359,8 @@
     on('btnSmartNum', (el) => { el.onclick = () => { renderCanvas(); toast('مواد بازشماری شد', 'ok'); }; });
     on('btnLibSave', (el) => { el.onclick = () => { Store.saveToLibrary(); toast('در کتابخانه ذخیره شد', 'ok'); }; });
     on('btnLibOpen', (el) => { el.onclick = openLibrary; });
+    on('btnLegalLib', (el) => { el.onclick = () => openLegalLibrary(null); });
+    on('btnLegalCite', (el) => { el.onclick = () => { if (UI.ui.legalPickTarget) {} openLegalLibrary(null); }; });
   }
 
   /* ============================================================
@@ -2073,7 +2189,7 @@
           <div>سند شما به‌طور خودکار در همین مرورگر ذخیره می‌شود و با بازگشت دوباره بازیابی خواهد شد. برای انتقال به دستگاه دیگر از فایل JSON استفاده کنید.</div>
         </div>
       </div>`,
-      foot: `<span class="hint">مبایعه‌نامه‌نویس حرفه‌ای — نسخه ۱٫۰</span><span class="spacer"></span><button class="btn primary" data-close>فهمیدم</button>`
+      foot: `<span class="hint">${esc((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.title) || 'صلح‌نامه‌نویس حرفه‌ای')} — نسخه ۱٫۰</span><span class="spacer"></span><button class="btn primary" data-close>فهمیدم</button>`
     });
     $('[data-close]', $('#modalFoot').parentElement).onclick = closeModal;
   }
@@ -2083,9 +2199,9 @@
     openModal({
       title: 'درباره نرم‌افزار', icon: 'info', slim: true,
       body: `<div style="text-align:center;padding:6px 0 2px">
-        <div class="about-mark">م</div>
-        <div style="font-weight:800;font-size:15px;color:#0f2742;margin-top:8px">مبایعه‌نامه‌نویس حرفه‌ای</div>
-        <div style="font-size:12px;color:#64748b;margin-top:3px">استودیوی تنظیم و ویرایش قرارداد زمین — نسخه ۱٫۰</div>
+        <div class="about-mark">${esc((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.mark) || 'ص')}</div>
+        <div style="font-weight:800;font-size:15px;color:#0f2742;margin-top:8px">${esc((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.title) || 'صلح‌نامه‌نویس حرفه‌ای')}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:3px">${esc((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.subtitle) || 'استودیوی تنظیم و ویرایش قرارداد صلح')} — نسخه ۱٫۰</div>
       </div>
       <div class="about-box">
         <div style="font-weight:700;color:#0f766e;margin-bottom:6px">هلدینگ تتیسا</div>
@@ -2206,7 +2322,8 @@
     doWord, doPDFPrint, doPDFImage, doHTML, doTXT, doJSON, smartAmountToWords, smartToday, smartClean,
     openAddSection, openSectionEditor: (id) => openSectionEditor(id), openGallery, openLibrary, openHelp,
     toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel,
-    openFontTab, openThemeTab, openSizeTab, openHeadTab, openAbout
+    openFontTab, openThemeTab, openSizeTab, openHeadTab, openAbout,
+    openLegalLibrary, citeLegalItem, openLegalByCite
   };
   window.UI = UI;
 })();

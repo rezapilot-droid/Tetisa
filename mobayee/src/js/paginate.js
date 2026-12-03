@@ -12,6 +12,7 @@
   const MARGINS = { narrow: 14, normal: 18, wide: 26 };
 
   const esc = (s) => DocRender.esc(s);
+  const docMark = (m) => (m && m.title) || ((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.docMark) || 'قرارداد');
 
   function pageSize(meta) { return SIZES[meta.paper] || SIZES.A4; }
   function margin(meta) { return MARGINS[meta.margins] || 18; }
@@ -82,7 +83,7 @@
     footer.className = 'pg-foot';
     // ارتفاع پاورقی از ابتدا رزرو می‌شود تا اندازه‌گیری صفحه‌بندی دقیق باشد
     footer.innerHTML = '<span class="pf-text">&#8203;</span><span class="pf-spacer"></span>' +
-      (m.showFooterRule ? '<span class="pf-mark">' + esc(m.title || 'مبایعه‌نامه') + '</span>' : '') +
+      (m.showFooterRule ? '<span class="pf-mark">' + esc(docMark(m)) + '</span>' : '') +
       '<span class="pf-spacer"></span><span class="pf-page"><span>صفحه</span> <b>۱</b> <span>از</span> <b>۱</b></span>';
     frame.appendChild(footer);
 
@@ -556,7 +557,7 @@
     let h = '';
     if (m.footerText) h += '<span class="pf-text">' + esc(m.footerText) + '</span>';
     h += '<span class="pf-spacer"></span>';
-    if (m.showFooterRule) h += '<span class="pf-mark">' + esc(m.title || 'مبایعه‌نامه') + '</span>';
+    if (m.showFooterRule) h += '<span class="pf-mark">' + esc(docMark(m)) + '</span>';
     h += '<span class="pf-spacer"></span>';
     if (m.showPageNumbers) {
       h += '<span class="pf-page"><span>صفحه</span> <b>' + FA.toFa(num) + '</b> <span>از</span> <b>' + FA.toFa(total) + '</b></span>';

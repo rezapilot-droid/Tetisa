@@ -5,6 +5,7 @@
   "description": "استودیوی حرفه‌ای تنظیم، ویرایش و خروجی مبایعه‌نامه خرید و فروش زمین",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "node build-standalone.js"
   }
 }

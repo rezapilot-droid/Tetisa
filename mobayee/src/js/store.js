@@ -4,9 +4,10 @@
 (function () {
   'use strict';
 
-  const LS_DOC = 'mbayee.doc.v1';
-  const LS_UI = 'mbayee.ui.v1';
-  const LS_LIB = 'mbayee.library.v1';
+  const CFG = window.APP_CONFIG || {};
+  const LS_DOC = (CFG.storageKey || 'mbayee') + '.doc.v1';
+  const LS_UI = (CFG.storageKey || 'mbayee') + '.ui.v1';
+  const LS_LIB = (CFG.storageKey || 'mbayee') + '.library.v1';
 
   const listeners = [];
   let doc = null;
@@ -202,7 +203,7 @@
 
   /* ---------- فایل ---------- */
   function exportJSON() {
-    return JSON.stringify({ app: 'mobayee-nameh', version: 1, exportedAt: new Date().toISOString(), doc }, null, 2);
+    return JSON.stringify({ app: (window.APP_CONFIG || {}).appId || 'mobayee-nameh', version: 1, exportedAt: new Date().toISOString(), doc }, null, 2);
   }
   function importJSON(text) {
     const parsed = JSON.parse(text);

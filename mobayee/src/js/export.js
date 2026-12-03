@@ -17,7 +17,7 @@
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
   }
   function safeName(s) {
-    return (s || 'مبایعه‌نامه').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return (s || ((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.docMark) || 'قرارداد')).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80);
   }
   function stamp() {
     const d = new Date();

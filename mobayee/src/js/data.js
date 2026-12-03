@@ -225,7 +225,7 @@
           { id: uid('b'), type: 'para', text: 'هرگونه اصلاح، تغییر یا الحاق به مفاد قرارداد صرفاً با توافق کتبی و امضای طرفین معتبر خواهد بود.' }
         ]
       },
-      { id: uid('sec'), type: 'signatures', title: 'اقرار و امضای طرفین', items: [] },
+      { id: uid('sec'), type: 'signatures', title: (window.APP_CONFIG && window.APP_CONFIG.sigTitle) || 'اقرار و امضای طرفین', items: [] },
       { id: uid('sec'), type: 'people', title: 'مشخصات شهود', people: [] }
     ];
   }
@@ -296,7 +296,7 @@
   function signaturesSection(opts) {
     const o = opts || {};
     return {
-      id: uid('sec'), type: 'signatures', title: 'اقرار و امضای طرفین',
+      id: uid('sec'), type: 'signatures', title: (window.APP_CONFIG && window.APP_CONFIG.sigTitle) || 'اقرار و امضای طرفین',
       items: [
         {
           id: uid('sig'), title: 'اقرار و امضای فروشنده',

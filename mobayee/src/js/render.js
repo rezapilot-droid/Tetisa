@@ -247,7 +247,7 @@
     let h = '<div class="foot-bar">';
     if (m.footerText) h += '<span class="fb-text" data-k="m:footerText">' + esc(m.footerText) + '</span>';
     h += '<span class="fb-spacer"></span>';
-    if (m.showFooterRule) h += '<span class="fb-mark">مبایعه‌نامه رسمی</span>';
+    if (m.showFooterRule) h += '<span class="fb-mark">' + esc((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.docMark) || 'قرارداد رسمی') + '</span>';
     h += '</div>';
     return h;
   }
@@ -319,7 +319,7 @@
 
     return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>' + esc(m.title || 'مبایعه‌نامه') + '</title>' +
+      '<title>' + esc(m.title || ((window.APP_CONFIG && window.APP_CONFIG.brand && window.APP_CONFIG.brand.docMark) || 'قرارداد')) + '</title>' +
       '<style>' +
       (o.faces || (
         "@font-face{font-family:'docfont';src:url('" + (o.fontBase || 'src/fonts/') + fontFace[0] + "') format('woff2');font-weight:400}" +
