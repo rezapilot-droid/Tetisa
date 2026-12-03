@@ -39,6 +39,8 @@
     inner.style.setProperty('--doc-align', m.textAlign || 'justify');
     inner.style.setProperty('--doc-ls', (m.letterSpacing || 0) + 'px');
     inner.style.setProperty('--doc-heading', (m.headingSize || 14) + 'pt');
+    inner.style.setProperty('--doc-gap', String(m.paraGap || 1));
+    inner.style.setProperty('--doc-sec-gap', String(m.secGap || 1));
     if (m.accent) inner.style.setProperty('--doc-accent', m.accent);
     if (m.textColor) inner.style.setProperty('--doc-ink', m.textColor);
     pg.appendChild(inner);

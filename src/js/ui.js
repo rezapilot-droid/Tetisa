@@ -948,6 +948,20 @@
             <label>فاصله حروف: <b>${FA.toFa((m.letterSpacing || 0).toFixed(1))} px</b></label>
             <input type="range" id="fLs" min="-0.5" max="2" step="0.1" value="${m.letterSpacing}" style="width:100%">
           </div>
+          <div class="field">
+            <label>فاصله بین بندها و پاراگراف‌ها: <b>${FA.toFa(Math.round((m.paraGap || 1) * 100))}٪</b></label>
+            <input type="range" id="fGap" min="0.4" max="2.2" step="0.1" value="${m.paraGap || 1}" style="width:100%">
+            <div class="hint">فاصله سطرهای عنوان، پاراگراف، تبصره، بندهای فهرست و جدول‌ها</div>
+          </div>
+          <div class="field">
+            <label>فاصله بین ماده‌ها و بخش‌ها: <b>${FA.toFa(Math.round((m.secGap || 1) * 100))}٪</b></label>
+            <input type="range" id="fSecGap" min="0.4" max="2.5" step="0.1" value="${m.secGap || 1}" style="width:100%">
+            <div class="hint">فاصله عمودی میان ماده‌ها، بخش‌ها و محل امضا</div>
+          </div>
+          <div class="grid2" style="margin-top:6px">
+            <button class="btn xs ghost" id="fGapReset">بازگشت به حالت عادی</button>
+            <button class="btn xs ghost" id="fGapWide"${''}>فاصله بازتر</button>
+          </div>
           <div class="grid2">
             <div class="field"><label>اندازه عنوان</label>${inp('fTitle', m.titleSize, '', 'number', 'min="14" max="34"')}</div>
             <div class="field"><label>اندازه تیتر ماده</label>${inp('fHead', m.headingSize, '', 'number', 'min="11" max="24"')}</div>
@@ -1146,11 +1160,15 @@
     };
     bindRange('fSize', 'fontSize', 1, (v) => FA.toFa(v.toFixed(1)) + ' pt');
     bindRange('fLine', 'lineHeight', 2, (v) => FA.toFa(v.toFixed(2)));
+    bindRange('fGap', 'paraGap', 100, (v) => FA.toFa(Math.round(v * 100)) + '٪');
+    bindRange('fSecGap', 'secGap', 100, (v) => FA.toFa(Math.round(v * 100)) + '٪');
     bindRange('fLs', 'letterSpacing', 1, (v) => FA.toFa(v.toFixed(1)) + ' px');
     bindRange('bSize', 'basmalaSize', 2, (v) => FA.toFa(v.toFixed(2)) + '×');
     bindRange('wmOp', 'watermarkOpacity', 2, (v) => FA.toFa(Math.round(v)) + '٪');
 
     const on = (id, fn) => { const el = $('#' + id, body); if (el) fn(el); };
+    on('fGapReset', (el) => { el.onclick = () => Store.setMetaMany({ paraGap: 1, secGap: 1 }, 'فاصله‌گذاری'); });
+    on('fGapWide', (el) => { el.onclick = () => Store.setMetaMany({ paraGap: 1.5, secGap: 1.6 }, 'فاصله بازتر'); });
     on('fTitle', (el) => { el.onchange = () => Store.setMeta('titleSize', Math.max(10, Math.min(40, +el.value || 20))); });
     on('fHead', (el) => { el.onchange = () => Store.setMeta('headingSize', Math.max(9, Math.min(30, +el.value || 14))); });
     on('fAlign', (el) => { el.onchange = () => Store.setMeta('textAlign', el.value); });
@@ -2151,7 +2169,8 @@
     init, toast, menu, openModal, closeModal, renderCanvas, selectSection, fitZoom, setZoom, UI,
     doWord, doPDFPrint, doPDFImage, doHTML, doTXT, doJSON, smartAmountToWords, smartToday, smartClean,
     openAddSection, openSectionEditor: (id) => openSectionEditor(id), openGallery, openLibrary, openHelp,
-    toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel
+    toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel,
+    openFontTab, openThemeTab, openSizeTab, openHeadTab
   };
   window.UI = UI;
 })();

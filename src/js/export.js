@@ -68,10 +68,16 @@
     const fa = (x) => FA.toFa(x);
     const blank = '............................';
 
+    // ضریب فاصله‌گذاری کاربر (همان مقادیر پنل تنظیمات)
+    const PARA_GAP = Math.max(0.2, Math.min(3, m.paraGap || 1));
+    const SEC_GAP = Math.max(0.2, Math.min(3, m.secGap || 1));
+    const gap = (mm) => Math.round(mm * PARA_GAP);     // فاصله بین بندها/پاراگراف‌ها
+    const sgap = (mm) => Math.round(mm * SEC_GAP);     // فاصله بین ماده‌ها/بخش‌ها
+
     const basePara = (opts) => Object.assign({
       bidirectional: true,
       alignment: AlignmentType.JUSTIFIED,
-      spacing: { line: Math.round((m.lineHeight || 1.95) * 240), after: 60 },
+      spacing: { line: Math.round((m.lineHeight || 1.95) * 240), after: gap(60) },
       indent: { firstLine: 0 }
     }, opts || {});
 
@@ -163,7 +169,7 @@
 
     // خط زیر سربرگ
     children.push(new Paragraph({
-      spacing: { before: 120, after: 120 },
+      spacing: { before: sgap(120), after: gap(120) },
       border: { bottom: { color: accentColor, size: 12, style: BorderStyle.SINGLE, space: 1 } },
       children: [run('')]
     }));
@@ -172,7 +178,7 @@
     if (m.title) {
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER, bidirectional: true,
-        spacing: { before: 120, after: 80, line: 300 },
+        spacing: { before: sgap(120), after: gap(80), line: 300 },
         children: [new TextRun({
           text: m.title, rightToLeft: true, font,
           size: Math.round((m.titleSize || 20) * 2), bold: true, color: accentColor
@@ -185,21 +191,21 @@
     if (m.preamble) {
       children.push(new Paragraph(Object.assign(basePara({
         alignment: AlignmentType.JUSTIFIED,
-        spacing: { line: Math.round((m.lineHeight || 1.95) * 220), before: 120, after: 160 },
+        spacing: { line: Math.round((m.lineHeight || 1.95) * 220), before: sgap(120), after: gap(160) },
         shading: { type: ShadingType.CLEAR, fill: 'F4FAF9', color: 'auto' }
       }), { children: [run(m.preamble, { size: Math.round(SIZE * 0.93), color: '334155' })] })));
     }
 
     /* --- فهرست --- */
     if (m.showToc) {
-      children.push(new Paragraph(Object.assign(basePara({ spacing: { before: 120, after: 60 } }), {
+      children.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(120), after: gap(60) } }), {
         children: [run(m.tocTitle || 'فهرست مواد قرارداد', { bold: true, color: accentColor, size: Math.round(SIZE * 0.95) })]
       })));
       doc.sections.forEach((s) => {
         if (s.type !== 'material' && !(s.type === 'custom' && s.title)) return;
         children.push(new Paragraph({
           bidirectional: true,
-          spacing: { after: 20, line: 240 },
+          spacing: { after: gap(20), line: 240 },
           tabStops: [{ type: TabStopType.RIGHT, position: 9000, leader: D.LeaderType ? D.LeaderType.DOT : 'dot' }],
           children: [
             run((nums[s.id] != null ? 'ماده ' + fa(nums[s.id]) : '•') + '  ', { size: Math.round(SIZE * 0.86), color: accentColor, bold: true }),
@@ -208,7 +214,7 @@
         }));
       });
       children.push(new Paragraph({
-        spacing: { before: 80, after: 160 },
+        spacing: { before: sgap(80), after: gap(160) },
         border: { bottom: { color: 'CBD5E1', size: 4, style: BorderStyle.DOTED, space: 1 } },
         children: [run('')]
       }));
@@ -220,7 +226,7 @@
       if (!b) return out;
       if (b.type === 'para') out.push(para(b.text));
       else if (b.type === 'subhead') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: 160, after: 60 }, keepNext: true }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(160), after: gap(60) }, keepNext: true }), {
           children: [run(b.text, { bold: true, color: accentColor, size: Math.round(SIZE * 0.98) })]
         })));
       } else if (b.type === 'quote') {
@@ -228,7 +234,7 @@
           children: [run(b.text, { color: '334155', italics: false })]
         })));
       } else if (b.type === 'note') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: 60, after: 80 } }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(60), after: gap(80) } }), {
           children: [
             run((b.label || 'تبصره') + ': ', { bold: true, color: accentColor, size: Math.round(SIZE * 0.88) }),
             run(b.text, { size: Math.round(SIZE * 0.93), color: '243B3A' })
@@ -237,7 +243,7 @@
       } else if (b.type === 'list') {
         (b.items || []).forEach((li, i) => {
           const marker = b.style === 'dash' ? '—' : (b.style === 'alpha' ? 'ابجد' : fa(i + 1) + ')');
-          out.push(new Paragraph(Object.assign(basePara({ spacing: { after: 50 } }), {
+          out.push(new Paragraph(Object.assign(basePara({ spacing: { after: gap(50) } }), {
             children: [
               run(marker + '  ', { bold: true, color: accentColor, size: Math.round(SIZE * 0.95) }),
               run(li.text, { size: Math.round(SIZE * 0.97) })
@@ -252,7 +258,7 @@
           const cells = slice.map((f) => new TableCell({
             borders: noBorders({ bottom: { color: '94A3B8', size: 2, style: BorderStyle.DOTTED, space: 0 } }),
             children: [new Paragraph({
-              bidirectional: true, spacing: { after: 20, line: 260 },
+              bidirectional: true, spacing: { after: gap(20), line: 260 },
               children: [
                 run(f.label + ': ', { bold: true, color: '334155', size: Math.round(SIZE * 0.9) }),
                 run(f.value || blank, { size: Math.round(SIZE * 0.93) }),
@@ -296,7 +302,7 @@
         }));
         out.push(new Paragraph({ spacing: { after: 120 }, children: [run('')] }));
       } else if (b.type === 'clause') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { after: 60 } }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { after: gap(60) } }), {
           children: [
             run(b.label + ': ', { bold: true, color: accentColor }),
             run(b.text)
@@ -311,7 +317,7 @@
       if (sec.type === 'material') {
         children.push(new Paragraph({
           bidirectional: true, keepNext: true,
-          spacing: { before: 220, after: 80 },
+          spacing: { before: sgap(220), after: gap(80) },
           border: { bottom: { color: 'D9E7E4', size: 4, style: BorderStyle.SINGLE, space: 2 } },
           children: [
             run('ماده ' + fa(nums[sec.id]) + ' ـ ', { bold: true, color: accentColor, size: Math.round((m.headingSize || 14) * 2) }),

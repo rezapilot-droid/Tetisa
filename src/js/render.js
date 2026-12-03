@@ -277,6 +277,8 @@
       '--doc-font:' + JSON.stringify(font.css).replace(/"/g, "'"),
       '--doc-fs:' + (m.fontSize || 12) + 'pt',
       '--doc-lh:' + (m.lineHeight || 1.95),
+      '--doc-gap:' + (m.paraGap || 1),
+      '--doc-sec-gap:' + (m.secGap || 1),
       '--doc-align:' + (m.textAlign || 'justify'),
       '--doc-ls:' + (m.letterSpacing || 0) + 'px',
       '--doc-heading:' + (m.headingSize || 14) + 'pt',

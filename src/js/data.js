@@ -418,6 +418,8 @@
     fontFamily: 'vazirmatn',
     fontSize: 12,
     lineHeight: 1.95,
+    paraGap: 1,
+    secGap: 1,
     titleSize: 20,
     headingSize: 14,
     textAlign: 'justify',

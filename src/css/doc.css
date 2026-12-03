@@ -9,6 +9,8 @@
   --doc-align:justify;
   --doc-ls:0px;
   --doc-heading:14pt;
+  --doc-gap:1;          /* ضریب کلی فاصله عمودی بین اجزا */
+  --doc-sec-gap:1;      /* ضریب فاصله بین مواد/بخش‌ها */
   --doc-accent:var(--accent-default);
   --accent-weak:#eef7f6;
   --accent-mid:#7fc4bc;
@@ -95,11 +97,11 @@
 
 /* ---------- بخش‌ها ---------- */
 .doc-body{display:flex;flex-direction:column;gap:0}
-.sec{margin:0 0 5.5mm;position:relative;scroll-margin-top:14px}
+.sec{margin:0 0 calc(5.5mm * var(--doc-sec-gap));position:relative;scroll-margin-top:14px}
 .pg-body .sec{margin-bottom:0}
 .sec.keep{break-inside:avoid;page-break-inside:avoid}
 
-.mat-head{display:flex;align-items:center;gap:2.4mm;margin-bottom:2.6mm;break-after:avoid;page-break-after:avoid}
+.mat-head{display:flex;align-items:center;gap:2.4mm;margin-bottom:calc(2.6mm * var(--doc-gap));break-after:avoid;page-break-after:avoid}
 .mat-num{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   min-width:7.2mm;height:7.2mm;padding:0 1.6mm;border-radius:1.6mm;
@@ -114,16 +116,17 @@
 }
 .mat-rule{flex:0 0 3mm;height:2px;background:var(--doc-accent);opacity:.35;border-radius:2px}
 
-.para{margin:0 0 2.4mm;text-align:var(--doc-align);color:#1f2937;text-indent:0}
+.para{margin:0 0 calc(2.4mm * var(--doc-gap));text-align:var(--doc-align);color:#1f2937;text-indent:0}
 .para:last-child{margin-bottom:0}
 .subhead{
-  font-size:calc(var(--doc-fs) * .98);font-weight:800;color:#0f3d3a;margin:2.6mm 0 1.8mm;
+  font-size:calc(var(--doc-fs) * .98);font-weight:800;color:#0f3d3a;
+  margin:calc(2.6mm * var(--doc-gap)) 0 calc(1.8mm * var(--doc-gap));
   display:flex;align-items:center;gap:2mm;
 }
 .subhead::before{content:'';width:2.4mm;height:2.4mm;border-radius:.6mm;background:var(--doc-accent);opacity:.8;flex:0 0 auto;transform:rotate(45deg)}
 
 /* لیست‌ها */
-.lst{list-style:none;margin:0 0 2.4mm;padding:0;display:flex;flex-direction:column;gap:1.4mm;counter-reset:li}
+.lst{list-style:none;margin:0 0 calc(2.4mm * var(--doc-gap));padding:0;display:flex;flex-direction:column;gap:calc(1.4mm * var(--doc-gap));counter-reset:li}
 .lst li{display:flex;gap:2.2mm;align-items:flex-start;text-align:var(--doc-align)}
 .lst .lk{
   flex:0 0 auto;min-width:5.4mm;color:var(--doc-accent);font-weight:700;
@@ -135,8 +138,9 @@
 
 /* تبصره */
 .note{
-  display:flex;gap:2.4mm;align-items:flex-start;margin:2mm 0;
-  padding:1.8mm 2.6mm;border-radius:1.8mm;
+  display:flex;gap:2.4mm;align-items:flex-start;
+  margin:calc(2mm * var(--doc-gap)) 0;
+  padding:calc(1.8mm * var(--doc-gap)) 2.6mm;border-radius:1.8mm;
   background:var(--accent-weak);
   border-right:2.4px solid var(--accent-mid);
   font-size:calc(var(--doc-fs) * .93);break-inside:avoid;
@@ -173,7 +177,7 @@
 .tbl tbody tr:nth-child(even){background:#fbfdfe}
 
 /* بند/ماده دستی */
-.clause{display:flex;gap:2.4mm;margin:2mm 0;padding:2mm 3mm;border:1px solid #e5eaf0;border-radius:2mm;background:#fcfdfe}
+.clause{display:flex;gap:2.4mm;margin:calc(2mm * var(--doc-gap)) 0;padding:2mm 3mm;border:1px solid #e5eaf0;border-radius:2mm;background:#fcfdfe}
 .clabel{font-weight:800;color:var(--doc-accent);flex:0 0 auto;min-width:12mm}
 .ctext{flex:1;text-align:var(--doc-align)}
 
@@ -196,7 +200,7 @@
 .tagline{margin-top:1.4mm;font-size:calc(var(--doc-fs) * .92);color:#475569;font-style:normal}
 
 /* ---------- امضا ---------- */
-.sig-head{display:flex;align-items:center;gap:3mm;margin:6mm 0 3.6mm;break-after:avoid}
+.sig-head{display:flex;align-items:center;gap:3mm;margin:calc(6mm * var(--doc-sec-gap)) 0 calc(3.6mm * var(--doc-gap));break-after:avoid}
 .sig-h{font-size:calc(var(--doc-heading) * 1.02);font-weight:800;color:#0b2e2b;margin:0;white-space:nowrap}
 .sig-rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--doc-accent))}
 .sig-rule:last-child{background:linear-gradient(270deg,transparent,var(--doc-accent))}
@@ -503,21 +507,22 @@ body.standalone .doc{margin:0 auto}
 .page-frame{display:flex;flex-direction:column;height:100%;min-height:0;position:relative;z-index:1}
 .doc-body.pg-body{flex:1 1 auto;min-height:0;overflow:hidden;display:block;position:relative}
 .pg-body > .sec,.pg-body .sec-frag{margin:0!important;padding:0!important;display:flow-root}
+.pg-body > .sec:not(:first-child){margin-top:calc(4mm * var(--doc-sec-gap))!important}
 /* فاصله بین بلوک‌های درون یک بخش — با margin-bottom (سرریز را آشکار می‌کند) */
-.pg-body > .sec > * + *{margin-top:3mm!important}
-.pg-body > .sec > .mat-head + *{margin-top:2.4mm!important}
+.pg-body > .sec > * + *{margin-top:calc(3mm * var(--doc-gap))!important}
+.pg-body > .sec > .mat-head + *{margin-top:calc(2.4mm * var(--doc-gap))!important}
 /* در صفحه‌بندی، فاصله‌های پایه‌ی اجزا را خنثی می‌کنیم تا فقط فاصله‌های سطح بالا حاکم باشند */
 .pg-body .sec > .para,.pg-body .sec > .lst,.pg-body .sec > .note,
 .pg-body .sec > .clause,.pg-body .sec > .subhead,.pg-body .sec > .tbl-wrap,
 .pg-body .sec > .fields,.pg-body .sec > .mat-head{margin-bottom:0!important}
 .pg-body .sec > .mat-head{padding-bottom:1.4mm}
 /* فاصله پیش‌فرض فشرده در صفحات (کمتر از حاشیه امن) */
-.pg-body > .sec > * + *{margin-top:2.2mm!important}
-.pg-body > .sec > .mat-head + *{margin-top:1.8mm!important}
+.pg-body > .sec > * + *{margin-top:calc(2.2mm * var(--doc-gap))!important}
+.pg-body > .sec > .mat-head + *{margin-top:calc(1.8mm * var(--doc-gap))!important}
 /* صفحاتی که باز هم کمی سرریز دارند: باز هم فشرده‌تر */
-.pg[data-tight] .pg-body > .sec > * + *{margin-top:.9mm!important}
-.pg[data-tight] .pg-body > .sec > .mat-head + *{margin-top:.7mm!important}
-.pg[data-tight] .pg-body > .sec > .mat-head{padding-bottom:1mm!important}
+.pg[data-tight] .pg-body > .sec > * + *{margin-top:calc(.9mm * var(--doc-gap))!important}
+.pg[data-tight] .pg-body > .sec > .mat-head + *{margin-top:calc(.7mm * var(--doc-gap))!important}
+.pg[data-tight] .pg-body > .sec > .mat-head{padding-bottom:calc(1mm * var(--doc-gap))!important}
 .pg[data-tight] .pg-body > .sec > .para,.pg[data-tight] .pg-body > .sec > .lst{margin-bottom:0!important}
 .pg[data-tight] .pg-body > .sec{line-height:1.9}
 

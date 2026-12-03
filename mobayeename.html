@@ -445,6 +445,8 @@ input[type=range]{accent-color:#0f766e}
   --doc-align:justify;
   --doc-ls:0px;
   --doc-heading:14pt;
+  --doc-gap:1;          /* ضریب کلی فاصله عمودی بین اجزا */
+  --doc-sec-gap:1;      /* ضریب فاصله بین مواد/بخش‌ها */
   --doc-accent:var(--accent-default);
   --accent-weak:#eef7f6;
   --accent-mid:#7fc4bc;
@@ -531,11 +533,11 @@ input[type=range]{accent-color:#0f766e}
 
 /* ---------- بخش‌ها ---------- */
 .doc-body{display:flex;flex-direction:column;gap:0}
-.sec{margin:0 0 5.5mm;position:relative;scroll-margin-top:14px}
+.sec{margin:0 0 calc(5.5mm * var(--doc-sec-gap));position:relative;scroll-margin-top:14px}
 .pg-body .sec{margin-bottom:0}
 .sec.keep{break-inside:avoid;page-break-inside:avoid}
 
-.mat-head{display:flex;align-items:center;gap:2.4mm;margin-bottom:2.6mm;break-after:avoid;page-break-after:avoid}
+.mat-head{display:flex;align-items:center;gap:2.4mm;margin-bottom:calc(2.6mm * var(--doc-gap));break-after:avoid;page-break-after:avoid}
 .mat-num{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
   min-width:7.2mm;height:7.2mm;padding:0 1.6mm;border-radius:1.6mm;
@@ -550,16 +552,17 @@ input[type=range]{accent-color:#0f766e}
 }
 .mat-rule{flex:0 0 3mm;height:2px;background:var(--doc-accent);opacity:.35;border-radius:2px}
 
-.para{margin:0 0 2.4mm;text-align:var(--doc-align);color:#1f2937;text-indent:0}
+.para{margin:0 0 calc(2.4mm * var(--doc-gap));text-align:var(--doc-align);color:#1f2937;text-indent:0}
 .para:last-child{margin-bottom:0}
 .subhead{
-  font-size:calc(var(--doc-fs) * .98);font-weight:800;color:#0f3d3a;margin:2.6mm 0 1.8mm;
+  font-size:calc(var(--doc-fs) * .98);font-weight:800;color:#0f3d3a;
+  margin:calc(2.6mm * var(--doc-gap)) 0 calc(1.8mm * var(--doc-gap));
   display:flex;align-items:center;gap:2mm;
 }
 .subhead::before{content:'';width:2.4mm;height:2.4mm;border-radius:.6mm;background:var(--doc-accent);opacity:.8;flex:0 0 auto;transform:rotate(45deg)}
 
 /* لیست‌ها */
-.lst{list-style:none;margin:0 0 2.4mm;padding:0;display:flex;flex-direction:column;gap:1.4mm;counter-reset:li}
+.lst{list-style:none;margin:0 0 calc(2.4mm * var(--doc-gap));padding:0;display:flex;flex-direction:column;gap:calc(1.4mm * var(--doc-gap));counter-reset:li}
 .lst li{display:flex;gap:2.2mm;align-items:flex-start;text-align:var(--doc-align)}
 .lst .lk{
   flex:0 0 auto;min-width:5.4mm;color:var(--doc-accent);font-weight:700;
@@ -571,8 +574,9 @@ input[type=range]{accent-color:#0f766e}
 
 /* تبصره */
 .note{
-  display:flex;gap:2.4mm;align-items:flex-start;margin:2mm 0;
-  padding:1.8mm 2.6mm;border-radius:1.8mm;
+  display:flex;gap:2.4mm;align-items:flex-start;
+  margin:calc(2mm * var(--doc-gap)) 0;
+  padding:calc(1.8mm * var(--doc-gap)) 2.6mm;border-radius:1.8mm;
   background:var(--accent-weak);
   border-right:2.4px solid var(--accent-mid);
   font-size:calc(var(--doc-fs) * .93);break-inside:avoid;
@@ -609,7 +613,7 @@ input[type=range]{accent-color:#0f766e}
 .tbl tbody tr:nth-child(even){background:#fbfdfe}
 
 /* بند/ماده دستی */
-.clause{display:flex;gap:2.4mm;margin:2mm 0;padding:2mm 3mm;border:1px solid #e5eaf0;border-radius:2mm;background:#fcfdfe}
+.clause{display:flex;gap:2.4mm;margin:calc(2mm * var(--doc-gap)) 0;padding:2mm 3mm;border:1px solid #e5eaf0;border-radius:2mm;background:#fcfdfe}
 .clabel{font-weight:800;color:var(--doc-accent);flex:0 0 auto;min-width:12mm}
 .ctext{flex:1;text-align:var(--doc-align)}
 
@@ -632,7 +636,7 @@ input[type=range]{accent-color:#0f766e}
 .tagline{margin-top:1.4mm;font-size:calc(var(--doc-fs) * .92);color:#475569;font-style:normal}
 
 /* ---------- امضا ---------- */
-.sig-head{display:flex;align-items:center;gap:3mm;margin:6mm 0 3.6mm;break-after:avoid}
+.sig-head{display:flex;align-items:center;gap:3mm;margin:calc(6mm * var(--doc-sec-gap)) 0 calc(3.6mm * var(--doc-gap));break-after:avoid}
 .sig-h{font-size:calc(var(--doc-heading) * 1.02);font-weight:800;color:#0b2e2b;margin:0;white-space:nowrap}
 .sig-rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--doc-accent))}
 .sig-rule:last-child{background:linear-gradient(270deg,transparent,var(--doc-accent))}
@@ -939,21 +943,22 @@ body.standalone .doc{margin:0 auto}
 .page-frame{display:flex;flex-direction:column;height:100%;min-height:0;position:relative;z-index:1}
 .doc-body.pg-body{flex:1 1 auto;min-height:0;overflow:hidden;display:block;position:relative}
 .pg-body > .sec,.pg-body .sec-frag{margin:0!important;padding:0!important;display:flow-root}
+.pg-body > .sec:not(:first-child){margin-top:calc(4mm * var(--doc-sec-gap))!important}
 /* فاصله بین بلوک‌های درون یک بخش — با margin-bottom (سرریز را آشکار می‌کند) */
-.pg-body > .sec > * + *{margin-top:3mm!important}
-.pg-body > .sec > .mat-head + *{margin-top:2.4mm!important}
+.pg-body > .sec > * + *{margin-top:calc(3mm * var(--doc-gap))!important}
+.pg-body > .sec > .mat-head + *{margin-top:calc(2.4mm * var(--doc-gap))!important}
 /* در صفحه‌بندی، فاصله‌های پایه‌ی اجزا را خنثی می‌کنیم تا فقط فاصله‌های سطح بالا حاکم باشند */
 .pg-body .sec > .para,.pg-body .sec > .lst,.pg-body .sec > .note,
 .pg-body .sec > .clause,.pg-body .sec > .subhead,.pg-body .sec > .tbl-wrap,
 .pg-body .sec > .fields,.pg-body .sec > .mat-head{margin-bottom:0!important}
 .pg-body .sec > .mat-head{padding-bottom:1.4mm}
 /* فاصله پیش‌فرض فشرده در صفحات (کمتر از حاشیه امن) */
-.pg-body > .sec > * + *{margin-top:2.2mm!important}
-.pg-body > .sec > .mat-head + *{margin-top:1.8mm!important}
+.pg-body > .sec > * + *{margin-top:calc(2.2mm * var(--doc-gap))!important}
+.pg-body > .sec > .mat-head + *{margin-top:calc(1.8mm * var(--doc-gap))!important}
 /* صفحاتی که باز هم کمی سرریز دارند: باز هم فشرده‌تر */
-.pg[data-tight] .pg-body > .sec > * + *{margin-top:.9mm!important}
-.pg[data-tight] .pg-body > .sec > .mat-head + *{margin-top:.7mm!important}
-.pg[data-tight] .pg-body > .sec > .mat-head{padding-bottom:1mm!important}
+.pg[data-tight] .pg-body > .sec > * + *{margin-top:calc(.9mm * var(--doc-gap))!important}
+.pg[data-tight] .pg-body > .sec > .mat-head + *{margin-top:calc(.7mm * var(--doc-gap))!important}
+.pg[data-tight] .pg-body > .sec > .mat-head{padding-bottom:calc(1mm * var(--doc-gap))!important}
 .pg[data-tight] .pg-body > .sec > .para,.pg[data-tight] .pg-body > .sec > .lst{margin-bottom:0!important}
 .pg[data-tight] .pg-body > .sec{line-height:1.9}
 
@@ -22170,6 +22175,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     fontFamily: 'vazirmatn',
     fontSize: 12,
     lineHeight: 1.95,
+    paraGap: 1,
+    secGap: 1,
     titleSize: 20,
     headingSize: 14,
     textAlign: 'justify',
@@ -22486,6 +22493,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       '--doc-font:' + JSON.stringify(font.css).replace(/"/g, "'"),
       '--doc-fs:' + (m.fontSize || 12) + 'pt',
       '--doc-lh:' + (m.lineHeight || 1.95),
+      '--doc-gap:' + (m.paraGap || 1),
+      '--doc-sec-gap:' + (m.secGap || 1),
       '--doc-align:' + (m.textAlign || 'justify'),
       '--doc-ls:' + (m.letterSpacing || 0) + 'px',
       '--doc-heading:' + (m.headingSize || 14) + 'pt',
@@ -22582,6 +22591,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     inner.style.setProperty('--doc-align', m.textAlign || 'justify');
     inner.style.setProperty('--doc-ls', (m.letterSpacing || 0) + 'px');
     inner.style.setProperty('--doc-heading', (m.headingSize || 14) + 'pt');
+    inner.style.setProperty('--doc-gap', String(m.paraGap || 1));
+    inner.style.setProperty('--doc-sec-gap', String(m.secGap || 1));
     if (m.accent) inner.style.setProperty('--doc-accent', m.accent);
     if (m.textColor) inner.style.setProperty('--doc-ink', m.textColor);
     pg.appendChild(inner);
@@ -23442,10 +23453,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const fa = (x) => FA.toFa(x);
     const blank = '............................';
 
+    // ضریب فاصله‌گذاری کاربر (همان مقادیر پنل تنظیمات)
+    const PARA_GAP = Math.max(0.2, Math.min(3, m.paraGap || 1));
+    const SEC_GAP = Math.max(0.2, Math.min(3, m.secGap || 1));
+    const gap = (mm) => Math.round(mm * PARA_GAP);     // فاصله بین بندها/پاراگراف‌ها
+    const sgap = (mm) => Math.round(mm * SEC_GAP);     // فاصله بین ماده‌ها/بخش‌ها
+
     const basePara = (opts) => Object.assign({
       bidirectional: true,
       alignment: AlignmentType.JUSTIFIED,
-      spacing: { line: Math.round((m.lineHeight || 1.95) * 240), after: 60 },
+      spacing: { line: Math.round((m.lineHeight || 1.95) * 240), after: gap(60) },
       indent: { firstLine: 0 }
     }, opts || {});
 
@@ -23537,7 +23554,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
     // خط زیر سربرگ
     children.push(new Paragraph({
-      spacing: { before: 120, after: 120 },
+      spacing: { before: sgap(120), after: gap(120) },
       border: { bottom: { color: accentColor, size: 12, style: BorderStyle.SINGLE, space: 1 } },
       children: [run('')]
     }));
@@ -23546,7 +23563,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (m.title) {
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER, bidirectional: true,
-        spacing: { before: 120, after: 80, line: 300 },
+        spacing: { before: sgap(120), after: gap(80), line: 300 },
         children: [new TextRun({
           text: m.title, rightToLeft: true, font,
           size: Math.round((m.titleSize || 20) * 2), bold: true, color: accentColor
@@ -23559,21 +23576,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (m.preamble) {
       children.push(new Paragraph(Object.assign(basePara({
         alignment: AlignmentType.JUSTIFIED,
-        spacing: { line: Math.round((m.lineHeight || 1.95) * 220), before: 120, after: 160 },
+        spacing: { line: Math.round((m.lineHeight || 1.95) * 220), before: sgap(120), after: gap(160) },
         shading: { type: ShadingType.CLEAR, fill: 'F4FAF9', color: 'auto' }
       }), { children: [run(m.preamble, { size: Math.round(SIZE * 0.93), color: '334155' })] })));
     }
 
     /* --- فهرست --- */
     if (m.showToc) {
-      children.push(new Paragraph(Object.assign(basePara({ spacing: { before: 120, after: 60 } }), {
+      children.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(120), after: gap(60) } }), {
         children: [run(m.tocTitle || 'فهرست مواد قرارداد', { bold: true, color: accentColor, size: Math.round(SIZE * 0.95) })]
       })));
       doc.sections.forEach((s) => {
         if (s.type !== 'material' && !(s.type === 'custom' && s.title)) return;
         children.push(new Paragraph({
           bidirectional: true,
-          spacing: { after: 20, line: 240 },
+          spacing: { after: gap(20), line: 240 },
           tabStops: [{ type: TabStopType.RIGHT, position: 9000, leader: D.LeaderType ? D.LeaderType.DOT : 'dot' }],
           children: [
             run((nums[s.id] != null ? 'ماده ' + fa(nums[s.id]) : '•') + '  ', { size: Math.round(SIZE * 0.86), color: accentColor, bold: true }),
@@ -23582,7 +23599,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         }));
       });
       children.push(new Paragraph({
-        spacing: { before: 80, after: 160 },
+        spacing: { before: sgap(80), after: gap(160) },
         border: { bottom: { color: 'CBD5E1', size: 4, style: BorderStyle.DOTED, space: 1 } },
         children: [run('')]
       }));
@@ -23594,7 +23611,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (!b) return out;
       if (b.type === 'para') out.push(para(b.text));
       else if (b.type === 'subhead') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: 160, after: 60 }, keepNext: true }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(160), after: gap(60) }, keepNext: true }), {
           children: [run(b.text, { bold: true, color: accentColor, size: Math.round(SIZE * 0.98) })]
         })));
       } else if (b.type === 'quote') {
@@ -23602,7 +23619,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           children: [run(b.text, { color: '334155', italics: false })]
         })));
       } else if (b.type === 'note') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: 60, after: 80 } }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { before: sgap(60), after: gap(80) } }), {
           children: [
             run((b.label || 'تبصره') + ': ', { bold: true, color: accentColor, size: Math.round(SIZE * 0.88) }),
             run(b.text, { size: Math.round(SIZE * 0.93), color: '243B3A' })
@@ -23611,7 +23628,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       } else if (b.type === 'list') {
         (b.items || []).forEach((li, i) => {
           const marker = b.style === 'dash' ? '—' : (b.style === 'alpha' ? 'ابجد' : fa(i + 1) + ')');
-          out.push(new Paragraph(Object.assign(basePara({ spacing: { after: 50 } }), {
+          out.push(new Paragraph(Object.assign(basePara({ spacing: { after: gap(50) } }), {
             children: [
               run(marker + '  ', { bold: true, color: accentColor, size: Math.round(SIZE * 0.95) }),
               run(li.text, { size: Math.round(SIZE * 0.97) })
@@ -23626,7 +23643,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           const cells = slice.map((f) => new TableCell({
             borders: noBorders({ bottom: { color: '94A3B8', size: 2, style: BorderStyle.DOTTED, space: 0 } }),
             children: [new Paragraph({
-              bidirectional: true, spacing: { after: 20, line: 260 },
+              bidirectional: true, spacing: { after: gap(20), line: 260 },
               children: [
                 run(f.label + ': ', { bold: true, color: '334155', size: Math.round(SIZE * 0.9) }),
                 run(f.value || blank, { size: Math.round(SIZE * 0.93) }),
@@ -23670,7 +23687,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         }));
         out.push(new Paragraph({ spacing: { after: 120 }, children: [run('')] }));
       } else if (b.type === 'clause') {
-        out.push(new Paragraph(Object.assign(basePara({ spacing: { after: 60 } }), {
+        out.push(new Paragraph(Object.assign(basePara({ spacing: { after: gap(60) } }), {
           children: [
             run(b.label + ': ', { bold: true, color: accentColor }),
             run(b.text)
@@ -23685,7 +23702,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (sec.type === 'material') {
         children.push(new Paragraph({
           bidirectional: true, keepNext: true,
-          spacing: { before: 220, after: 80 },
+          spacing: { before: sgap(220), after: gap(80) },
           border: { bottom: { color: 'D9E7E4', size: 4, style: BorderStyle.SINGLE, space: 2 } },
           children: [
             run('ماده ' + fa(nums[sec.id]) + ' ـ ', { bold: true, color: accentColor, size: Math.round((m.headingSize || 14) * 2) }),
@@ -25039,6 +25056,20 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <label>فاصله حروف: <b>${FA.toFa((m.letterSpacing || 0).toFixed(1))} px</b></label>
             <input type="range" id="fLs" min="-0.5" max="2" step="0.1" value="${m.letterSpacing}" style="width:100%">
           </div>
+          <div class="field">
+            <label>فاصله بین بندها و پاراگراف‌ها: <b>${FA.toFa(Math.round((m.paraGap || 1) * 100))}٪</b></label>
+            <input type="range" id="fGap" min="0.4" max="2.2" step="0.1" value="${m.paraGap || 1}" style="width:100%">
+            <div class="hint">فاصله سطرهای عنوان، پاراگراف، تبصره، بندهای فهرست و جدول‌ها</div>
+          </div>
+          <div class="field">
+            <label>فاصله بین ماده‌ها و بخش‌ها: <b>${FA.toFa(Math.round((m.secGap || 1) * 100))}٪</b></label>
+            <input type="range" id="fSecGap" min="0.4" max="2.5" step="0.1" value="${m.secGap || 1}" style="width:100%">
+            <div class="hint">فاصله عمودی میان ماده‌ها، بخش‌ها و محل امضا</div>
+          </div>
+          <div class="grid2" style="margin-top:6px">
+            <button class="btn xs ghost" id="fGapReset">بازگشت به حالت عادی</button>
+            <button class="btn xs ghost" id="fGapWide"${''}>فاصله بازتر</button>
+          </div>
           <div class="grid2">
             <div class="field"><label>اندازه عنوان</label>${inp('fTitle', m.titleSize, '', 'number', 'min="14" max="34"')}</div>
             <div class="field"><label>اندازه تیتر ماده</label>${inp('fHead', m.headingSize, '', 'number', 'min="11" max="24"')}</div>
@@ -25237,11 +25268,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     };
     bindRange('fSize', 'fontSize', 1, (v) => FA.toFa(v.toFixed(1)) + ' pt');
     bindRange('fLine', 'lineHeight', 2, (v) => FA.toFa(v.toFixed(2)));
+    bindRange('fGap', 'paraGap', 100, (v) => FA.toFa(Math.round(v * 100)) + '٪');
+    bindRange('fSecGap', 'secGap', 100, (v) => FA.toFa(Math.round(v * 100)) + '٪');
     bindRange('fLs', 'letterSpacing', 1, (v) => FA.toFa(v.toFixed(1)) + ' px');
     bindRange('bSize', 'basmalaSize', 2, (v) => FA.toFa(v.toFixed(2)) + '×');
     bindRange('wmOp', 'watermarkOpacity', 2, (v) => FA.toFa(Math.round(v)) + '٪');
 
     const on = (id, fn) => { const el = $('#' + id, body); if (el) fn(el); };
+    on('fGapReset', (el) => { el.onclick = () => Store.setMetaMany({ paraGap: 1, secGap: 1 }, 'فاصله‌گذاری'); });
+    on('fGapWide', (el) => { el.onclick = () => Store.setMetaMany({ paraGap: 1.5, secGap: 1.6 }, 'فاصله بازتر'); });
     on('fTitle', (el) => { el.onchange = () => Store.setMeta('titleSize', Math.max(10, Math.min(40, +el.value || 20))); });
     on('fHead', (el) => { el.onchange = () => Store.setMeta('headingSize', Math.max(9, Math.min(30, +el.value || 14))); });
     on('fAlign', (el) => { el.onchange = () => Store.setMeta('textAlign', el.value); });
@@ -26242,7 +26277,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     init, toast, menu, openModal, closeModal, renderCanvas, selectSection, fitZoom, setZoom, UI,
     doWord, doPDFPrint, doPDFImage, doHTML, doTXT, doJSON, smartAmountToWords, smartToday, smartClean,
     openAddSection, openSectionEditor: (id) => openSectionEditor(id), openGallery, openLibrary, openHelp,
-    toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel
+    toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel,
+    openFontTab, openThemeTab, openSizeTab, openHeadTab
   };
   window.UI = UI;
 })();
