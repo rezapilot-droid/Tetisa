@@ -23121,7 +23121,40 @@ window.APP_CONFIG = {
       let safety = 0;
       while (isOverflow(pg) && safety++ < 40) {
         const blocks = Array.from(pg.body.children);
-        if (blocks.length < 2) break;              // سرریز ذاتی
+        if (blocks.length < 2) {
+          /* صفحه فقط یک بخش دارد و همان یک بخش هم سرریز کرده است
+             («سرریز ذاتی»). آخرین جزء آن بخش را — به‌ترتیب — به ابتدای
+             صفحهٔ بعد منتقل می‌کنیم تا صفحه از سرریز بیرون بیاید. */
+          const solo = blocks[0];
+          if (!solo || solo.classList.contains('signatures') || solo.classList.contains('people-sec')) break;
+          if (solo.children.length < 2) break;
+          let next = pages[pi + 1];
+          if (!next || !next.body) next = newPage(false);
+          const sid = solo.getAttribute('data-frag');
+          let holder = Array.prototype.find.call(
+            next.body.children,
+            (el) => el.classList.contains('sec') && el.getAttribute('data-frag') === sid
+          );
+          if (!holder) {
+            holder = solo.cloneNode(false);
+            holder.innerHTML = '';
+            holder.classList.add('sec-frag');
+            holder.setAttribute('data-frag', sid);
+            next.body.insertBefore(holder, next.body.firstChild);
+          }
+          // «نگه‌داشتن سربرگ با محتوا»: اگر جزءِ انتقالی سربرگ نبود و سربرگ بالای
+          // همین صفحه تنها می‌ماند، سربرگ هم همراه آن به صفحهٔ بعد می‌رود.
+          const kid = solo.lastElementChild;
+          solo.removeChild(kid);
+          if (solo.children.length === 1 && solo.firstElementChild.matches('.mat-head, .sig-head')) {
+            const head = solo.firstElementChild;
+            solo.removeChild(head);
+            holder.insertBefore(head, holder.firstChild);
+          }
+          holder.insertBefore(kid, holder.firstChild);
+          if (!solo.children.length) solo.remove();
+          continue;
+        }
         const lastSec = blocks[blocks.length - 1];
         // اگر بلوک انتهایی «اتمی» است (امضا/شهود) و تنها بلوک صفحه نیست، کل آن را به صفحه بعد ببر
         if (lastSec.classList.contains('signatures') || lastSec.classList.contains('people-sec')) {
