@@ -469,23 +469,6 @@
 
     // اعتبارسنجی نهایی با اجبار به محاسبه مجدد چیدمان
     pages.forEach((p) => { if (p.body) void p.body.offsetHeight; });
-    /* کنترل یتیمی سربرگ: اگر آخرین بلوک یک صفحه فقط «سربرگ ماده» است، به صفحه بعد برود */
-    for (let pi = 0; pi < pages.length; pi++) {
-      const pg = pages[pi];
-      if (!pg.body) continue;
-      const blocks = Array.from(pg.body.children);
-      if (blocks.length < 2) continue;
-      const last = blocks[blocks.length - 1];
-      const kids = Array.from(last.children);
-      // فقط سربرگِ واقعاً تنها (بدون هیچ محتوایی) جابه‌جا می‌شود
-      const headOnly = kids.length === 1 && kids[0].matches('.mat-head, .sig-head');
-      if (!headOnly) continue;
-      let next = pages[pi + 1];
-      if (!next || !next.body) next = newPage(false);
-      // بخش سربرگ را به بالای صفحه بعد منتقل کن
-      next.body.insertBefore(last, next.body.firstChild);
-    }
-
     /* پاک‌سازی نهایی: هر صفحه‌ای که سرریز دارد، «سربرگ ماده» بعدی را به صفحه بعد ببرد (نه محتوای قبلی) */
     for (let pi = 0; pi < pages.length; pi++) {
       const pg = pages[pi];
@@ -558,6 +541,96 @@
         holder.insertBefore(movedKid, holder.firstChild);
         if (!lastSec.children.length) lastSec.remove();
         if (!holder.children.length) holder.remove();
+      }
+    }
+
+    /* کنترل یتیمی سربرگ: «سربرگ ماده/امضا» یا «عنوان فرعی»ی که تنها در
+       انتهای صفحه مانده است، به ابتدای صفحهٔ بعد منتقل می‌شود (فقط همان
+       عنصر، نه کل بخش). */
+    for (let pi = 0; pi < pages.length; pi++) {
+      const pg = pages[pi];
+      if (!pg.body) continue;
+      const blocks = Array.from(pg.body.children);
+      if (!blocks.length) continue;
+      const last = blocks[blocks.length - 1];
+      const kids = Array.from(last.children);
+      if (!kids.length) continue;
+      const tail = kids[kids.length - 1];
+      const loneHead = kids.length === 1 && tail.matches('.mat-head, .sig-head');
+      const orphanSub = kids.length > 1 && tail.matches('.subhead');
+      if (!loneHead && !orphanSub) continue;
+      // صفحهٔ بعد (اگر نبود، بساز؛ صفحهٔ جلد را رد نکن چون جلد همیشه اول است)
+      let next = pages[pi + 1];
+      if (!next || !next.body) next = newPage(false);
+      // رَپر همان بخش را در ابتدای صفحهٔ بعد پیدا/بساز
+      const sid = last.getAttribute('data-frag');
+      let holder = sid ? Array.prototype.find.call(
+        next.body.children,
+        (el) => el.classList.contains('sec') && el.getAttribute('data-frag') === sid
+      ) : null;
+      if (!holder) {
+        holder = last.cloneNode(false);
+        holder.innerHTML = '';
+        holder.classList.add('sec-frag');
+        if (sid) holder.setAttribute('data-frag', sid);
+        next.body.insertBefore(holder, next.body.firstChild);
+      }
+      last.removeChild(tail);
+      holder.insertBefore(tail, holder.firstChild);
+      if (!last.children.length) last.remove();
+    }
+
+    /* پس‌پردازش: جابه‌جایی سربرگ/عنوان تنها ممکن است صفحهٔ مقصد را کمی
+       سرریز کند. اینجا با همان منطق پیشین (انتقال آخرین جزء بخش به
+       صفحهٔ بعد) تا رفع کامل سرریز ادامه می‌دهیم. */
+    for (let pi = 0; pi < pages.length; pi++) {
+      const pg = pages[pi];
+      if (!pg.body) continue;
+      let guard2 = 0;
+      while (isOverflow(pg) && guard2++ < 20) {
+        const blocks = Array.from(pg.body.children);
+        const last = blocks[blocks.length - 1];
+        if (!last) break;
+        if (last.classList.contains('signatures') || last.classList.contains('people-sec')) {
+          /* بلوک امضا/شهود اتمی است: اگر با بقیهٔ صفحه جا نمی‌شود و تنها
+             بلوک صفحه نیست، کل آن به صفحهٔ بعد می‌رود. */
+          if (blocks.length < 2) break;
+          let np = pages[pi + 1];
+          if (!np || !np.body) np = newPage(false);
+          np.body.insertBefore(last, np.body.firstChild);
+          continue;
+        }
+        if (last.children.length < 2) break;
+        let next = pages[pi + 1];
+        if (!next || !next.body) next = newPage(false);
+        const sid = last.getAttribute('data-frag');
+        let holder = sid ? Array.prototype.find.call(
+          next.body.children,
+          (el) => el.classList.contains('sec') && el.getAttribute('data-frag') === sid
+        ) : null;
+        if (!holder) {
+          holder = last.cloneNode(false);
+          holder.innerHTML = '';
+          holder.classList.add('sec-frag');
+          if (sid) holder.setAttribute('data-frag', sid);
+          next.body.insertBefore(holder, next.body.firstChild);
+        }
+        const kid = last.lastElementChild;
+        last.removeChild(kid);
+        // سربرگ تنها نماند
+        if (last.children.length === 1 && last.firstElementChild.matches('.mat-head, .sig-head')) {
+          const head = last.firstElementChild;
+          last.removeChild(head);
+          holder.insertBefore(head, holder.firstChild);
+        }
+        // «عنوان فرعی» تازه‌آشکارشده هم همراه محتوایش برود (عنوان بی‌محتوا نماند)
+        const newTail = last.lastElementChild;
+        if (newTail && newTail.matches('.subhead') && last.children.length > 1) {
+          last.removeChild(newTail);
+          holder.insertBefore(newTail, holder.firstChild);
+        }
+        holder.insertBefore(kid, holder.firstChild);
+        if (!last.children.length) last.remove();
       }
     }
 
