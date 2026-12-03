@@ -229,10 +229,15 @@
     if (keepData) {
       // فقط ظاهر و قالب عوض شود؛ محتوا حفظ گردد
       fresh.sections = doc.sections;
+      // ویژگی‌های ظاهری و کاربری سند فعلی حفظ می‌شود (فونت، اندازه، فاصله‌ها، عنوان، صفحه و ...)
+      const KEEP = ['logo', 'logoSize', 'showLogo', 'watermark', 'watermarkOpacity', 'footerText',
+        'fontFamily', 'fontSize', 'lineHeight', 'paraGap', 'secGap', 'letterSpacing',
+        'titleSize', 'headingSize', 'textAlign', 'title', 'subtitle', 'preamble',
+        'showBasmala', 'basmala', 'basmalaSize', 'showOrgLine', 'orgLine', 'headerText',
+        'showToc', 'tocTitle', 'showPageNumbers', 'showFooterRule', 'showCover',
+        'margins', 'paper', 'accent', 'copies', 'docNo', 'docDate', 'showRegRow'];
       Object.keys(doc.meta).forEach((k) => {
-        if (['logo', 'logoSize', 'showLogo', 'watermark', 'watermarkOpacity', 'footerText'].includes(k)) {
-          fresh.meta[k] = doc.meta[k];
-        }
+        if (KEEP.includes(k)) fresh.meta[k] = doc.meta[k];
       });
     }
     doc = fresh;

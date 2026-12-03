@@ -1254,6 +1254,7 @@
       b.onclick = () => {
         Store.applyTemplate(b.dataset.tpl, true);
         toast('قالب اعمال شد', 'ok');
+        UI.fit = true; setTimeout(fitZoom, 100);
         renderPanel();
       };
     });
