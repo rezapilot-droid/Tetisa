@@ -38,3 +38,15 @@ cd solhnameh && node build-standalone.js   # → solhnameh/solhnameh.html
 ## برندینگ
 
 نشان «هلدینگ تتیسا» فقط در رابط کاربری نمایش داده می‌شود و در هیچ خروجی (Word/PDF/HTML/TXT) درج نمی‌گردد.
+
+## تقسیم به دو مخزن مستقل
+
+این مخزن میزبان توسعهٔ هر دو محصول است. برای انتشار هر محصول در مخزن مستقل خودش:
+
+```bash
+# ۱) دو مخزن خالی با نام‌های Mobayee-Studio و Solhnameh-Studio در گیت‌هاب بسازید
+# ۲) هر پوشه را با تاریخچهٔ خودش به شاخهٔ main مخزن مقابلش بفرستید
+scripts/split-repos.sh git@github.com:USER/Mobayee-Studio.git git@github.com:USER/Solhnameh-Studio.git
+```
+
+اسکریپت از `git subtree split` استفاده می‌کند؛ یعنی محتوای هر مخزن دقیقاً همان پوشهٔ همان محصول است و هیچ فایل یا پوشهٔ والد مشترکی در آن نیست. برای آزمون محلی بدون گیت‌هاب: `scripts/split-repos.sh --test`.
