@@ -466,14 +466,30 @@ body.preview-clean .doc.edit-mode [data-sec]{outline:none}
 /* ============================================================
    چاپ
    ============================================================ */
-@page{size:A4;margin:0}
+@page{size:A4 portrait;margin:0}
+@page :first{margin:0}
+html{ -webkit-print-color-adjust:exact; print-color-adjust:exact }
 @media print{
   html,body{background:#fff!important;overflow:visible!important;height:auto!important}
-  .topbar,.ribbon,.sidebar,.canvas-toolbar,.toast-wrap,.modal-back,.menu,.pick-banner,.splash,.no-print,.sb-foot{display:none!important}
+  /* پنهان‌کردن کامل رابط کاربری — از جمله دکمه شناور، حباب‌های کمکی و هر عنصر تعاملی */
+  .topbar,.ribbon,.sidebar,.canvas-toolbar,.toast-wrap,.modal-back,.menu,.pick-banner,
+  .splash,.no-print,.sb-foot,.fab,#fabAdd,.pagination-host,.hint,.overlay,.modal,
+  [class*="toast"],[class*="banner"],[class*="hint"],[class*="tip"],[class*="spin"],
+  .zoom-bar,.page-ind,.statusbar,.footer-bar,.brandbar,.app-foot,button,a.btn,.chip{
+    display:none!important;visibility:hidden!important
+  }
   html,body,.app-shell,.main,.canvas-wrap,.pages{display:block!important;padding:0!important;margin:0!important;overflow:visible!important;background:#fff!important;height:auto!important;position:static!important}
   .pages{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important}
+  /* دقیقاً اندازه A4 بدون حاشیه اضافی مرورگر */
+  .pg{width:210mm!important;height:297mm!important;max-width:210mm!important;max-height:297mm!important;
+      margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;
+      transform:none!important;overflow:hidden!important;
+      break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .pg .doc.paged-page{position:absolute!important;inset:0!important;width:210mm!important;height:297mm!important;
+      padding:var(--pg-margin)!important;margin:0!important;box-shadow:none!important;border-radius:0!important}
   .doc{
-    box-shadow:none!important;border-radius:0!important;width:210mm!important;min-height:297mm;
+    box-shadow:none!important;border-radius:0!important;
     margin:0!important;padding:var(--pg-margin)!important;
     break-inside:auto;
   }
@@ -583,8 +599,5 @@ body.standalone .doc{margin:0 auto}
 
 /* در چاپ */
 @media print{
-  .pg{box-shadow:none!important;border-radius:0!important;break-after:page;page-break-after:always;margin:0!important;overflow:hidden;transform:none!important}
-  .pg:last-child{break-after:auto;page-break-after:auto}
-  .pg .doc.paged-page{position:absolute!important;inset:0!important}
   .reportonly{display:none}
 }

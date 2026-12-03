@@ -96,6 +96,7 @@
             <div class="sp-mark">م</div>
             <div class="sp-t">سامانه مبایعه‌نامه‌نویس حرفه‌ای</div>
             <div class="sp-s">در حال آماده‌سازی سند و قالب‌ها…</div>
+            <div class="sp-brand">محصول اختصاصی هلدینگ تتیسا</div>
           </div>
         </div>
 
@@ -106,6 +107,7 @@
             <div>
               <div class="brand-title">مبایعه‌نامه‌نویس حرفه‌ای</div>
               <div class="brand-sub">استودیوی تنظیم و ویرایش قرارداد زمین</div>
+              <div class="brand-owner">هلدینگ تتیسا</div>
             </div>
           </div>
           <div class="spacer"></div>
@@ -137,8 +139,10 @@
             <div class="sb-foot">
               <button class="btn sm ghost" id="btnResetDoc" title="بازنشانی سند">${I('refresh')} بازنشانی</button>
               <button class="btn sm ghost" id="btnLib" title="کتابخانه اسناد">${I('book')} کتابخانه</button>
+              <button class="btn sm ghost" id="btnAbout" title="درباره نرم‌افزار">${I('info')}</button>
               <span class="kbd">Ctrl+S ذخیره</span>
             </div>
+            <div class="sb-copyright">تمام حقوق ساخت و طراحی برای هلدینگ تتیسا محفوظ می‌باشد</div>
           </aside>
 
           <!-- بوم -->
@@ -241,8 +245,8 @@
       { sep: true },
       { label: 'خروجی' },
       { text: 'Word (docx)', icon: 'word', onClick: doWord },
-      { text: 'PDF (چاپ مرورگر)', icon: 'pdf', onClick: doPDFPrint },
-      { text: 'PDF تصویری', icon: 'download', onClick: doPDFImage },
+      { text: 'PDF برداری (پیشنهادی)', icon: 'pdf', onClick: doPDFPrint },
+      { text: 'PDF تصویری (اگر بالا نشد)', icon: 'download', onClick: doPDFImage },
       { text: 'HTML مستقل', icon: 'file', onClick: doHTML },
       { text: 'متن ساده (TXT)', icon: 'type', onClick: doTXT },
       { text: 'پشتیبان JSON', icon: 'save', onClick: doJSON },
@@ -286,8 +290,8 @@
     $('#rExport').onclick = (e) => menu(e.currentTarget, [
       { label: 'خروجی سند' },
       { text: 'سند Word (docx)', icon: 'word', onClick: doWord },
-      { text: 'PDF (چاپ/ذخیره)', icon: 'pdf', onClick: doPDFPrint },
-      { text: 'PDF تصویری', icon: 'download', onClick: doPDFImage },
+      { text: 'PDF برداری (پیشنهادی)', icon: 'pdf', onClick: doPDFPrint },
+      { text: 'PDF تصویری (اگر بالا نشد)', icon: 'download', onClick: doPDFImage },
       { text: 'HTML مستقل', icon: 'file', onClick: doHTML },
       { text: 'متن ساده', icon: 'type', onClick: doTXT },
       { text: 'کپی متن', icon: 'copy', onClick: async () => { (await Exporter.copyText(Store.doc)) ? toast('متن کپی شد', 'ok') : toast('کپی ناموفق بود', 'err'); } },
@@ -321,6 +325,8 @@
     $('#btnTplLib').onclick = () => openGallery(false);
     $('#btnResetDoc').onclick = () => confirmNew(Store.doc.meta.template || 'judicial');
     $('#btnLib').onclick = openLibrary;
+    const aboutBtn = $('#btnAbout');
+    if (aboutBtn) aboutBtn.onclick = openAbout;
     $('#editToggle').onclick = () => setEditMode(!UI.editMode);
     $('#btnPreview').onclick = openPreview;
     $('#btnPrint2').onclick = doPDFPrint;
@@ -1924,15 +1930,25 @@
       toast('خطا در ساخت Word: ' + e.message, 'err', 4200);
     }
   }
-  function doPDFPrint() {
+  async function doPDFPrint() {
     if (UI.editMode) document.body.classList.add('preview-clean');
-    toast('در پنجره چاپ «ذخیره به PDF» را انتخاب کنید', '', 3200);
+    // اطمینان از بارگذاری کامل فونت‌ها پیش از چاپ (وگرنه حروف فارسی به‌هم می‌ریزد)
+    toast('آماده‌سازی فونت‌ها…', '', 1600);
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch (e) { /* ادامه بده */ }
+    // یک فریم صبر کن تا چیدمان با فونت واقعی نهایی شود
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    toast('در پنجره چاپ، مقصد را «ذخیره به PDF» انتخاب کنید', 'ok', 3600);
     Exporter.exportPDFPrint();
   }
   async function doPDFImage() {
     openModal({
       title: 'ساخت PDF تصویری', icon: 'pdf', slim: true,
-      body: `<div style="text-align:center;padding:10px 0">
+      body: `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:9px 11px;margin-bottom:12px;font-size:11.5px;color:#9a3412;line-height:1.8">
+          <b>توجه:</b> در این روش صفحات به تصویر تبدیل می‌شوند و ممکن است حروف فارسی در برخی مرورگرها دقیق نباشد. برای متن برداری و کاملاً صحیح از «PDF برداری» استفاده کنید.
+        </div>
+        <div style="text-align:center;padding:0">
         <div class="spin dark" style="width:34px;height:34px;border-width:3px;margin:0 auto 12px"></div>
         <div id="pdfProg" style="font-size:12.5px;color:#475569">در حال آماده‌سازی…</div>
         <div style="height:6px;background:#eef2f6;border-radius:6px;overflow:hidden;margin-top:12px">
@@ -2062,6 +2078,26 @@
     $('[data-close]', $('#modalFoot').parentElement).onclick = closeModal;
   }
 
+  /* ---------- درباره نرم‌افزار ---------- */
+  function openAbout() {
+    openModal({
+      title: 'درباره نرم‌افزار', icon: 'info', slim: true,
+      body: `<div style="text-align:center;padding:6px 0 2px">
+        <div class="about-mark">م</div>
+        <div style="font-weight:800;font-size:15px;color:#0f2742;margin-top:8px">مبایعه‌نامه‌نویس حرفه‌ای</div>
+        <div style="font-size:12px;color:#64748b;margin-top:3px">استودیوی تنظیم و ویرایش قرارداد زمین — نسخه ۱٫۰</div>
+      </div>
+      <div class="about-box">
+        <div style="font-weight:700;color:#0f766e;margin-bottom:6px">هلدینگ تتیسا</div>
+        <div style="line-height:1.9">تمام حقوق ساخت و طراحی برای هلدینگ تتیسا محفوظ می‌باشد.</div>
+        <div style="line-height:1.9;margin-top:6px;color:#64748b">این نرم‌افزار به‌صورت اختصاصی طراحی و توسعه یافته است. هرگونه تکثیر، توزیع یا فروش آن بدون اجازه کتبی هلدینگ تتیسا ممنوع می‌باشد.</div>
+      </div>
+      <div style="font-size:11.5px;color:#94a3b8;text-align:center;margin-top:10px">© ${FA.toFa(1404)} — نسخه ۱٫۰</div>`,
+      foot: `<span class="hint">محصول اختصاصی هلدینگ تتیسا</span><span class="spacer"></span><button class="btn primary" data-close>بستن</button>`
+    });
+    $('[data-close]', $('#modalFoot').parentElement).onclick = closeModal;
+  }
+
   function openPreview() {
     document.body.classList.toggle('preview-clean');
     const on = document.body.classList.contains('preview-clean');
@@ -2170,7 +2206,7 @@
     doWord, doPDFPrint, doPDFImage, doHTML, doTXT, doJSON, smartAmountToWords, smartToday, smartClean,
     openAddSection, openSectionEditor: (id) => openSectionEditor(id), openGallery, openLibrary, openHelp,
     toggleLeft, toggleRight, setEditMode, renderOutline, renderPanel,
-    openFontTab, openThemeTab, openSizeTab, openHeadTab
+    openFontTab, openThemeTab, openSizeTab, openHeadTab, openAbout
   };
   window.UI = UI;
 })();

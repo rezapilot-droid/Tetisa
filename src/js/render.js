@@ -291,7 +291,7 @@
       vars.push('--accent-weak:' + weak, '--accent-mid:' + mid);
     }
 
-    let h = '<div class="doc" data-theme="' + esc(m.theme || 'judicial') + '" style="' + vars + ';--pg-margin:' + mArgins + '">';
+    let h = '<div class="doc" data-theme="' + esc(m.theme || 'judicial') + '" style="' + vars.join(';') + ';--pg-margin:' + mArgins + '">';
     if (m.watermark) h += '<div class="watermark" style="opacity:' + (m.watermarkOpacity || 0.06) + '">' + esc(m.watermark) + '</div>';
     h += '<div class="doc-frame">';
     h += renderHead(doc);

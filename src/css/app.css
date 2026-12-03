@@ -423,3 +423,38 @@ input[type=range]{accent-color:#0f766e}
 /* حالت صفحه‌بندی: تنظیم فاصله سربرگ و بدنه */
 .pg-body > .sec-frag:first-child > .mat-head,
 .pg-body > .sec:first-child > .mat-head{margin-top:0}
+
+
+/* ============================================================
+   برندینگ هلدینگ تتیسا (فقط رابط کاربری — در خروجی ظاهر نمی‌شود)
+   ============================================================ */
+.sp-brand{
+  margin-top:10px;font-size:11px;letter-spacing:.3px;color:#7c93a8;
+  border-top:1px solid rgba(148,163,184,.22);padding-top:8px;
+}
+.brand-owner{
+  display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#0f766e;
+  background:rgba(15,118,110,.09);border-radius:4px;padding:1px 6px;letter-spacing:.2px;
+}
+.sb-copyright{
+  padding:7px 10px 9px;font-size:10px;line-height:1.7;color:#9aa9b8;text-align:center;
+  border-top:1px solid rgba(148,163,184,.16);background:rgba(248,250,252,.6);
+}
+.about-mark{
+  width:52px;height:52px;border-radius:14px;margin:0 auto;
+  background:linear-gradient(135deg,#0f766e,#0b5b55);color:#fff;
+  display:grid;place-items:center;font-size:24px;font-weight:800;
+  box-shadow:0 8px 20px -8px rgba(15,118,110,.55);
+}
+.about-box{
+  margin-top:14px;padding:12px 14px;border-radius:10px;
+  background:#f8fafc;border:1px solid #e6edf3;font-size:12.5px;color:#334155;
+}
+@media (max-width:900px){
+  .sb-copyright{font-size:9.5px;padding:6px 8px}
+  .brand-owner{font-size:9px}
+}
+/* هرگز در چاپ دیده نشوند */
+@media print{
+  .sb-copyright,.brand-owner,.sp-brand{display:none!important}
+}

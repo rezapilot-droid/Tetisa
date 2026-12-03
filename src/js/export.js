@@ -592,10 +592,15 @@
 
   async function exportHTML(doc) {
     let cssText = '';
-    try {
-      const res = await fetch('src/css/doc.css');
-      cssText = await res.text();
-    } catch (e) { cssText = ''; }
+    // اول از CSS درون‌خطی (نسخه تک‌فایل) استفاده کن؛ در محیط سرور آن را واکشی کن
+    if (window.__DOC_CSS__) {
+      cssText = window.__DOC_CSS__;
+    } else {
+      try {
+        const res = await fetch('src/css/doc.css');
+        cssText = await res.text();
+      } catch (e) { cssText = ''; }
+    }
 
     const m = doc.meta;
     const fam = {
@@ -614,7 +619,9 @@
       ...fam, 'noto-naskh-arabic', 'vazirmatn-regular', 'vazirmatn-bold'
     ]);
     for (const f of need) {
-      const d = await toDataURL(base + f + '.woff2');
+      // اول از داده درون‌خطی (نسخه تک‌فایل) استفاده کن؛ در غیر این صورت فایل را بخوان
+      let d = (window.__FONT_DATA__ && window.__FONT_DATA__[f]) || '';
+      if (!d) d = await toDataURL(base + f + '.woff2');
       if (!d) continue;
       const family = f.startsWith('vazirmatn') ? 'Vazirmatn' : f.startsWith('noto') ? 'NotoNaskh' : f.startsWith('lalezar') ? 'Lalezar' : f.split('-')[0];
       const weight = /bold/.test(f) ? 700 : 400;

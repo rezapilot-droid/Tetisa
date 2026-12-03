@@ -21,6 +21,12 @@ for (const f of fs.readdirSync(fontDir)) {
 // لوگو → data URI
 const logo = b64('src/assets/logo-full.png', 'image/png');
 
+// فونت‌ها به‌صورت داده درون‌خطی برای خروجی HTML (تا روی file:// هم کار کند)
+const fontData = {};
+for (const f of Object.keys(fonts)) {
+  fontData[f.replace(/\.woff2$/, '')] = fonts[f];
+}
+
 const jsFiles = ['persian.js', 'icons.js', 'data.js', 'render.js', 'paginate.js', 'store.js', 'export.js', 'ui.js'];
 let appJs = '';
 for (const f of jsFiles) {
@@ -28,6 +34,11 @@ for (const f of jsFiles) {
   src = src.split("'src/assets/logo-full.png'").join("'" + logo + "'");
   appJs += '\n/* ===== ' + f + ' ===== */\n' + src + '\n';
 }
+
+// تزریق داده فونت‌ها و CSS سند به‌عنوان متغیرهای سراسری،
+// تا خروجی HTML/PDF حتی روی file:// (بدون دسترسی شبکه) هم فونت و استایل داشته باشد
+appJs = 'window.__FONT_DATA__ = ' + JSON.stringify(fontData) + ';\n' +
+        'window.__DOC_CSS__ = ' + JSON.stringify(docCss) + ';\n' + appJs;
 
 let vendorJs = '';
 for (const v of ['docx.umd.js', 'html2canvas.min.js', 'jspdf.umd.min.js']) {
