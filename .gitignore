@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+image-search/
+
+# خروجی‌های تحویلی (تولیدی، خارج از گیت)
+deliver/
