@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هشدار مهم و جدی! | کلید اصلی آگاهی</title>
+<meta name="description" content="هشدار مهم درباره فایل‌های صوتی دکتر ساولانی: در فضای عمومی پیام‌رسان‌ها لینک دانلود مستقیم و رایگان کامل پیدا نمی‌شود.">
+<meta name="theme-color" content="#111111">
+<meta property="og:type" content="website">
+<meta property="og:title" content="هشدار مهم و جدی!">
+<meta property="og:description" content="فایل‌های صوتی دکتر ساولانی معمولاً از طریق تلگرام/واتساپ به‌صورت خصوصی فروخته می‌شوند. لینک دانلود مستقیم و رایگان در فضای عمومی وجود ندارد.">
+<meta property="og:image" content="assets/hooshdar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="image_src" href="assets/hooshdar.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --yellow:#ffcc00;
+    --red:#e02020;
+    --paper:#f5e9c8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(12px,3vw,40px);
+    background:
+      radial-gradient(circle at 50% 0%, #2a2a2a 0%, #111 55%, #000 100%);
+    color:#fff;
+    font-family:"Vazirmatn","Iranian Sans","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* caution stripes */
+  body::before,
+  body::after{
+    content:"";
+    position:fixed;
+    left:0;right:0;
+    height:14px;
+    background:repeating-linear-gradient(45deg,#ffcc00 0 14px,#111 14px 28px);
+    z-index:0;
+  }
+  body::before{top:0}
+  body::after{bottom:0}
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:min(768px, 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:clamp(14px,2.4vw,22px);
+  }
+
+  .card{
+    background:#0d0d0d;
+    border:2px solid var(--yellow);
+    border-radius:18px;
+    padding:clamp(10px,2vw,18px);
+    box-shadow:
+      0 0 0 6px rgba(255,204,0,.08),
+      0 24px 60px rgba(0,0,0,.75);
+    width:100%;
+  }
+
+  .poster{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:10px;
+    border:1px solid rgba(255,204,0,.35);
+    background:#000;
+    cursor:zoom-in;
+  }
+
+  figcaption{
+    margin-top:10px;
+    font-size:clamp(12px,2.6vw,14px);
+    color:#b9b9b9;
+    text-align:center;
+    line-height:1.9;
+  }
+
+  h1{
+    margin:0 0 .35em;
+    font-size:clamp(19px,4.4vw,30px);
+    line-height:1.6;
+    text-align:center;
+    font-weight:800;
+    color:#fff;
+  }
+  h1 .hl{color:var(--yellow)}
+
+  .actions{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    width:100%;
+  }
+
+  .btn{
+    appearance:none;
+    border:0;
+    border-radius:999px;
+    padding:13px 26px;
+    font:inherit;
+    font-weight:700;
+    font-size:clamp(14px,3.2vw,16px);
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn-primary{
+    background:var(--yellow);
+    color:#111;
+    box-shadow:0 8px 24px rgba(255,204,0,.28);
+  }
+  .btn-primary:hover{background:#ffd733;box-shadow:0 10px 30px rgba(255,204,0,.4)}
+  .btn-ghost{
+    background:transparent;
+    color:#eee;
+    border:1.5px solid rgba(255,255,255,.28);
+  }
+  .btn-ghost:hover{border-color:var(--yellow);color:var(--yellow)}
+
+  .toast{
+    position:fixed;
+    inset-inline:0;
+    bottom:26px;
+    margin:auto;
+    width:max-content;
+    max-width:calc(100% - 40px);
+    background:#111;
+    color:var(--yellow);
+    border:1.5px solid var(--yellow);
+    border-radius:999px;
+    padding:10px 18px;
+    font-size:14px;
+    opacity:0;
+    transform:translateY(12px);
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:5;
+  }
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  .hint{
+    font-size:clamp(12px,2.7vw,13.5px);
+    color:#8f8f8f;
+    text-align:center;
+    line-height:2;
+    max-width:60ch;
+  }
+
+  /* lightbox */
+  .lightbox{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.94);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    z-index:10;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{
+    max-width:100%;
+    max-height:100%;
+    border-radius:8px;
+    box-shadow:0 0 60px rgba(0,0,0,.9);
+  }
+  .lightbox .close{
+    position:absolute;
+    top:14px;
+    inset-inline-start:14px;
+    width:44px;height:44px;
+    border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.4);
+    background:rgba(0,0,0,.5);
+    color:#fff;
+    font-size:22px;
+    line-height:1;
+    cursor:pointer;
+  }
+  @media print{ body{background:#fff} .actions,.hint,figcaption{display:none} .card{border:0;box-shadow:none} }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <figure class="card" style="margin:0">
+      <img class="poster" id="poster"
+           src="assets/hooshdar.jpg"
+           alt="پوستر هشدار مهم و جدی: فایل‌های صوتی دکتر ساولانی معمولاً از طریق تلگرام و واتساپ به‌صورت خصوصی فروخته می‌شوند؛ لینک دانلود مستقیم و رایگان برای آن‌ها در فضای عمومی پیام‌رسان‌ها پیدا نمی‌شود."
+           width="768" height="1376" fetchpriority="high">
+      <figcaption>برای بزرگ‌تر دیدن، روی تصویر بزنید.</figcaption>
+    </figure>
+
+    <div>
+      <h1>هشدار مهم و جدی — <span class="hl">کلید اصلی آگاهی</span></h1>
+      <p class="hint">این پوستر را می‌توانید ذخیره یا با دیگران به اشتراک بگذارید.</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="download" href="assets/hooshdar.jpg" download="هشدار-مهم-و-جدی.jpg">
+        <span aria-hidden="true">⬇️</span> دانلود تصویر
+      </a>
+      <button class="btn btn-ghost" id="share" type="button">
+        <span aria-hidden="true">🔗</span> اشتراک‌گذاری
+      </button>
+    </div>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="نمایش بزرگ تصویر">
+    <button class="close" id="close" type="button" aria-label="بستن">✕</button>
+    <img src="assets/hooshdar.jpg" alt="نمایش بزرگ پوستر هشدار">
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  const lb = document.getElementById('lightbox');
+  const poster = document.getElementById('poster');
+  poster.addEventListener('click', () => lb.classList.add('open'));
+  document.getElementById('close').addEventListener('click', () => lb.classList.remove('open'));
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') lb.classList.remove('open');
+  });
+
+  // دانلود: در صورت پشتیبانی مرورگر، با fetch به‌صورت یک فایل ذخیره می‌شود
+  const dl = document.getElementById('download');
+  dl.addEventListener('click', async e => {
+    try {
+      const res = await fetch(dl.getAttribute('href'), {cache: 'force-cache'});
+      if (!res.ok) throw new Error('fetch failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = dl.getAttribute('download') || 'hooshdar.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      e.preventDefault();
+    } catch (_) {
+      // اگر fetch ممکن نبود، لینک پیش‌فرض مرورگر کار خودش را می‌کند
+    }
+  });
+
+  // اشتراک‌گذاری (موبایل) با بازگشت به کپی لینک
+  document.getElementById('share').addEventListener('click', async () => {
+    const url = location.href;
+    const data = { title: 'هشدار مهم و جدی!', text: 'هشدار مهم درباره فایل‌های صوتی دکتر ساولانی', url };
+    try {
+      if (navigator.share) {
+        await navigator.share(data);
+        return;
+      }
+      throw new Error('no share');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('لینک صفحه کپی شد ✅');
+      } catch (_) {
+        toast('لینک صفحه: ' + url);
+      }
+    }
+  });
+</script>
+</body>
+</html>
