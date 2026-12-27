@@ -126,7 +126,7 @@ def cover_crop(im, w, h):
 
 def make_title_card(base_image, w, h, title, subtitle, teacher, role, out_png, outro=False):
     """کارت تیتر/پایان: تصویر صحنه با تیرگی ملایم + نام بزرگ معلم."""
-    base = cover_crop(Image.open(base_image), w, h).filter(ImageFilter.GaussianBlur(2))
+    base = cover_crop(Image.open(base_image), w, h).resize((w, h)).filter(ImageFilter.GaussianBlur(2))
     base = ImageEnhance.Brightness(base).enhance(0.62).convert("RGBA")
     d = ImageDraw.Draw(base)
     scale = w / 1920.0
@@ -163,40 +163,64 @@ def make_title_card(base_image, w, h, title, subtitle, teacher, role, out_png, o
     return out_png
 
 def zoom_filter(w, h, frames, fps, effect):
-    bw, bh = w * 2, h * 2
+    # برای 4K واسط بزرگ‌تر از ۲ برابر بی‌جهت سنگین است؛ ۱٫۲۵ برابر کافی و سریع‌تر است
+    factor = 1.25 if w >= 3000 else 2
+    bw, bh = int(w * factor) // 2 * 2, int(h * factor) // 2 * 2
     center_x = "iw/2-(iw/zoom/2)"
     center_y = "ih/2-(ih/zoom/2)"
+    span = max(frames - 1, 1)
     if effect == "zoom_out":
-        z = "if(eq(on,1),1.45,max(1.45-0.0009*on,1))"
+        z = "if(eq(on,1),1.45,max(1.45-0.0011*on,1))"
         x, y = center_x, center_y
     elif effect == "zoom_in":
-        z = "min(1+0.0009*on,1.45)"; x, y = center_x, center_y
+        z = f"min(1+0.45*on/{span},1.45)"; x, y = center_x, center_y
     elif effect == "pan_right":
-        z = "1.3"; x = f"(iw-iw/zoom)*on/{max(frames - 1, 1)}"; y = center_y
+        z = "1.3"; x = f"(iw-iw/zoom)*on/{span}"; y = center_y
     elif effect == "pan_left":
-        z = "1.3"; x = f"(iw-iw/zoom)*(1-on/{max(frames - 1, 1)})"; y = center_y
+        z = "1.3"; x = f"(iw-iw/zoom)*(1-on/{span})"; y = center_y
+    elif effect == "zoom_pan_right":  # حرکت سینمایی ترکیبی: هم‌زمان زوم و پن به راست
+        z = f"min(1.08+0.30*on/{span},1.4)"
+        x = f"(iw-iw/zoom)*(0.15+0.7*on/{span})"; y = center_y
+    elif effect == "zoom_pan_left":
+        z = f"min(1.08+0.30*on/{span},1.4)"
+        x = f"(iw-iw/zoom)*(0.85-0.7*on/{span})"; y = center_y
+    elif effect == "tilt_up":  # حرکت عمودی آرام از پایین به بالا (مثلاً از لیوان به چهره‌ها)
+        z = f"min(1.05+0.22*on/{span},1.32)"
+        x = center_x; y = f"(ih-ih/zoom)*(1-on/{span})"
     else:  # static
         z = "1"; x, y = center_x, center_y
-    return (f"scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},"
+    return (f"scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},"
             f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={w}x{h}:fps={fps},setsar=1")
 
-def build_segment(seg_out, image, overlay_png, audio, duration, w, h, fps, effect):
+def build_segment(seg_out, image, overlay_png, audio, duration, w, h, fps, effect,
+                  fade_sec=0.0, cinematic=False, crf=19, maxrate=None):
     frames = max(1, int(round(duration * fps)))
     vf = zoom_filter(w, h, frames, fps, effect)
+    if cinematic:  # درجه‌بندی سینمایی: کنتراست/اشباع ملایم + وضوح (unsharp) برای آپ‌اسکیل 4K
+        vf += ",eq=contrast=1.04:saturation=1.07,unsharp=5:5:0.65:5:5:0.0"
+    if fade_sec and fade_sec > 0:
+        st_out = max(duration - fade_sec, 0)
+        vf += f",fade=t=in:st=0:d={fade_sec:.2f},fade=t=out:st={st_out:.2f}:d={fade_sec:.2f}"
     cmd = [FFMPEG, "-y", "-loop", "1", "-i", str(image),
            "-loop", "1", "-i", str(overlay_png)]
     if audio and Path(audio).exists():
         cmd += ["-i", str(audio)]
-        af = f"[2:a]apad,atrim=0:{duration:.2f},aresample=48000[a]"
+        af = f"[2:a]apad,atrim=0:{duration:.2f},aresample=48000"
     else:
         cmd += ["-f", "lavfi", "-t", f"{duration:.2f}",
                 "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
-        af = f"[2:a]atrim=0:{duration:.2f},aresample=48000[a]"
+        af = f"[2:a]atrim=0:{duration:.2f},aresample=48000"
+    if fade_sec and fade_sec > 0:
+        st_out = max(duration - fade_sec, 0)
+        af += f",afade=t=in:st=0:d={fade_sec:.2f},afade=t=out:st={st_out:.2f}:d={fade_sec:.2f}"
+    af += "[a]"
     fc = (f"[0:v]{vf}[vid];[1:v]scale={w}:{h}[ovl];"
           f"[vid][ovl]overlay=0:0:format=auto,format=yuv420p[v];{af}")
     cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf)]
+    if maxrate:
+        cmd += ["-maxrate", f"{maxrate}k", "-bufsize", f"{maxrate * 2}k"]
+    cmd += ["-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
             "-t", f"{duration:.2f}", str(seg_out)]
     run(cmd)
 
@@ -247,7 +271,11 @@ def main():
         else:
             ov = make_overlay(w, h, caption or "", teacher, role, tmp / f"ov{idx}.png")
         build_segment(seg, rel(image) if not Path(image).is_absolute() else image,
-                      ov, rel(audio) if audio else None, duration, w, h, fps, effect)
+                      ov, rel(audio) if audio else None, duration, w, h, fps, effect,
+                      fade_sec=float(cfg.get("fade_sec", 0)),
+                      cinematic=bool(cfg.get("cinematic", False)),
+                      crf=int(cfg.get("crf", 19)),
+                      maxrate=cfg.get("maxrate_kbps"))
         segments.append(seg)
         print(f"scene {idx}: {duration:.1f}s  {Path(image).name}")
 
