@@ -172,9 +172,9 @@ def zoom_filter(w, h, frames, fps, effect):
     elif effect == "zoom_in":
         z = "min(1+0.0009*on,1.45)"; x, y = center_x, center_y
     elif effect == "pan_right":
-        z = "1.3"; x = "(iw-iw/zoom)*on/max(d-1,1)"; y = center_y
+        z = "1.3"; x = f"(iw-iw/zoom)*on/{max(frames - 1, 1)}"; y = center_y
     elif effect == "pan_left":
-        z = "1.3"; x = "(iw-iw/zoom)*(1-on/max(d-1,1))"; y = center_y
+        z = "1.3"; x = f"(iw-iw/zoom)*(1-on/{max(frames - 1, 1)})"; y = center_y
     else:  # static
         z = "1"; x, y = center_x, center_y
     return (f"scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},"

@@ -1,0 +1,29 @@
+{
+  "title": "آیا هوا واقعاً وجود دارد؟",
+  "subtitle": "علوم تجربی ـ پایهٔ اول دبستان",
+  "teacher": "سمیه سادات قاسم‌تبار",
+  "teacher_role": "معلم شیمی",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "intro_duration": 4,
+  "outro_duration": 4,
+  "scenes": [
+    {"image": "images/scene-01-hook.jpg", "audio": "audio/voice-01.mp3", "duration": 6,
+     "caption": "آیا هوای دور ما واقعاً وجود دارد؟", "effect": "zoom_in"},
+    {"image": "images/scene-02-materials.jpg", "audio": "audio/voice-02.mp3", "duration": 8,
+     "caption": "وسایل: لیوان شفاف، آب و نی — و اول دست‌ها را می‌شوییم.", "effect": "pan_right"},
+    {"image": "images/scene-03-pour.jpg", "audio": "audio/voice-03.mp3", "duration": 6,
+     "caption": "مرحلهٔ ۱: لیوان را تا نیمه با آب پر می‌کنیم.", "effect": "zoom_in"},
+    {"image": "images/scene-04-no-bubbles.jpg", "audio": "audio/voice-04.mp3", "duration": 7,
+     "caption": "نگاه کن! هنوز هیچ حبابی نیست.", "effect": "static"},
+    {"image": "images/scene-05-straw.jpg", "audio": "audio/voice-05.mp3", "duration": 7,
+     "caption": "مرحلهٔ ۲: نی را آرام داخل آب می‌گذاریم؛ نی هر کس مال خودش است.", "effect": "zoom_out"},
+    {"image": "images/scene-06-blowing.jpg", "audio": "audio/voice-06.mp3", "duration": 6,
+     "caption": "مرحلهٔ ۳: آرام و ملایم از نی فوت می‌کنیم!", "effect": "zoom_in"},
+    {"image": "images/scene-07-bubbles.jpg", "audio": "audio/voice-07.mp3", "duration": 7,
+     "caption": "حباب‌ها از پایین لیوان به سمت بالا حرکت می‌کنند.", "effect": "pan_right"},
+    {"image": "images/scene-08-conclusion.jpg", "audio": "audio/voice-08.mp3", "duration": 11,
+     "caption": "هوا وجود دارد! اگر فوت نکنیم، حباب نداریم؛ فکر کن چرا؟", "effect": "zoom_out"}
+  ]
+}
