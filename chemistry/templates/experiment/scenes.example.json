@@ -1,0 +1,25 @@
+{
+  "title": "نام آزمایش",
+  "subtitle": "علوم تجربی ـ پایهٔ …",
+  "teacher": "سمیه سادات قاسم‌تبار",
+  "teacher_role": "معلم شیمی",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "intro_duration": 4,
+  "outro_duration": 4,
+  "scenes": [
+    {
+      "image": "images/scene-01.jpg",
+      "audio": "audio/voice-01.mp3",
+      "caption": "زیرنویس همین صحنه…",
+      "effect": "zoom_in"
+    },
+    {
+      "image": "images/scene-02.jpg",
+      "duration": 5,
+      "caption": "صحنهٔ بدون صدا با مدت ثابت (ثانیه)",
+      "effect": "zoom_out"
+    }
+  ]
+}

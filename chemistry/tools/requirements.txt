@@ -1,0 +1,4 @@
+Pillow>=10
+arabic-reshaper>=3
+python-bidi>=0.4
+imageio-ffmpeg>=0.5

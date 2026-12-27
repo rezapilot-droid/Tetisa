@@ -1,0 +1,25 @@
+{
+  "title": "آزمایشگاه شیمی مدرسه",
+  "subtitle": "آمادهٔ تولید اولین کلیپ شما",
+  "teacher": "سمیه سادات قاسم‌تبار",
+  "teacher_role": "معلم شیمی",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "intro_duration": 4,
+  "outro_duration": 4,
+  "scenes": [
+    {
+      "image": "../../assets/demo-scene-1-lab.jpg",
+      "duration": 5,
+      "caption": "سلام دانشمند کوچولو! فضای آزمایشگاه مدرسه آماده است.",
+      "effect": "zoom_in"
+    },
+    {
+      "image": "../../assets/demo-scene-2-closeup.jpg",
+      "duration": 5,
+      "caption": "هر آزمایش، تصویر سینماتیک اختصاصی خودش را دارد.",
+      "effect": "zoom_out"
+    }
+  ]
+}
